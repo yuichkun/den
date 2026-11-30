@@ -204,6 +204,29 @@ test('direct resident read sanitizes nonfinite/out-of-range positions without ex
  expect(r.diagnostics.scrubbedSamples).toBe(0);
 });
 
+test('loop reads at and just below the slice start return the start frame, never the end frame or a stale tail',async()=>{
+ // 3-2**-51 and 1-2**-53 are the largest doubles below 3 and 1. Wrapping them
+ // rounds to the exclusive end, through the start addition (3,5) or the remainder (1,4).
+ const reads=[[3,3,5],[3-2**-51,3,5],[1,1,4],[1-2**-53,1,4],[3-2**-51,3,8]];
+ const p=defineProcessor(()=>{
+  const sample=instantiate(residentSample,{capacity:8,sourceSampleRate:48000},{name:'asset'}),load=event<{data:Float32Array}>({from:'main',name:'load',capacity:CAPACITY_16,payloadCapacity:32});load.onReceive(x=>sample.load(x.data));
+  const out=audioOutput({channels:reads.length,name:'main'});
+  return{process(){forSample(i=>reads.forEach(([position,start,end],ch)=>out.ch(ch).at(i).write(sample.read(f64(position),i32(start),i32(end),true))));}};
+ });
+ // The shorter reload leaves 20,30,40 from the first load in frames 5..7.
+ const r=await renderOffline(p,{sampleRate:48000,duration:duration(256,48000),messages:[{name:'load',payload:{data:Float32Array.of(1,2,3,4,10,20,30,40)}},{name:'load',payload:{data:Float32Array.of(-1,-2,-3,-4,-5)},atQuantum:1}]});
+ [4,4,2,2,4].forEach((v,ch)=>expect(r.outputs.main[ch].slice(0,128)).toEqual(new Float32Array(128).fill(v)));
+ [-4,-4,-2,-2,-4].forEach((v,ch)=>expect(r.outputs.main[ch].slice(128)).toEqual(new Float32Array(128).fill(v)));
+ expect(r.diagnostics.scrubbedSamples).toBe(0);
+});
+
+test('looping player position stays inside the slice after a tiny negative step from its start',async()=>{
+ const rate=48000,rows=Array.from({length:128},(_,n)=>({gate:true,trigger:false,reset:false,rate:n<87?-1:n===87?f(-1e-15):0}));
+ const r=await renderOffline(playerProcessor(rate,rate,{loop:true,startFrame:3,endFrame:91}),{sampleRate:rate,duration:duration(128,rate),inputs:{controls:playerInput(rows)},messages:[{name:'load',payload:{data:pcm}}]});
+ // Reverse playback starts at end-1=90 and reaches 3 at n=87; 3-1e-15 wraps to start, not to end 91.
+ const position=Float32Array.from({length:128},(_,n)=>Math.max(3,90-n));
+ expect(r.outputs.main[2]).toEqual(position);expect(r.outputs.main[0]).toEqual(Float32Array.from(position,n=>pcm[n]));expect(r.diagnostics.scrubbedSamples).toBe(0);
+});
 
 test('native offline ingress budget truncates before resident load; host must reject oversize PCM itself',async()=>{
  const p=defineProcessor(()=>{

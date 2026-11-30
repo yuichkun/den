@@ -122,6 +122,27 @@ test('logical reset leaves recorded suffix bytes intact while all reads become s
   expect(result.outputs.main[2].slice(128)).toEqual(new Float32Array(128));
 });
 
+test('loop reads at and just below the slice start return the start frame, never the end frame or cleared bytes', async () => {
+  // 3 - 2 ** -51 and 1 - 2 ** -53 are the largest doubles below 3 and 1; their wrapped
+  // positions round to the exclusive end unless the reader keeps them inside the slice.
+  const reads = [[3, 3, 8], [3 - 2 ** -51, 3, 8], [1, 1, 4], [1 - 2 ** -53, 1, 4]] as const;
+  const processor = defineProcessor(() => {
+    const take = instantiate(residentTakeRecorder, { capacity: 8, sampleRate: 48000 }, { name: 'take' });
+    const input = audioInput({ channels: 3, name: 'controls' }), output = audioOutput({ channels: reads.length, name: 'main' });
+    return { process() { forSample(i => {
+      take.tick({ input: input.ch(0).at(i), record: input.ch(1).at(i).gt(0), reset: input.ch(2).at(i).gt(0) });
+      reads.forEach(([position, start, end], ch) => output.ch(ch).at(i).write(take.sample.read(f64(position), i32(start), i32(end), true)));
+    }); } };
+  });
+  // Take 10..17, a logical reset at 128, then take 1..5 over the cleared bytes 15..17.
+  const frames = 256, recording = (n: number) => n < 8 || n >= 129 && n < 134;
+  const controls = [Float32Array.from({ length: frames }, (_, n) => n < 8 ? 10 + n : recording(n) ? n - 128 : 0), Float32Array.from({ length: frames }, (_, n) => +recording(n)), Float32Array.from({ length: frames }, (_, n) => +(n === 128))];
+  const result = await renderOffline(processor, { sampleRate: 48000, duration: duration(frames, 48000), inputs: { controls } });
+  [13, 13, 11, 11].forEach((value, ch) => expect(result.outputs.main[ch].slice(8, 128)).toEqual(new Float32Array(120).fill(value)));
+  [4, 4, 2, 2].forEach((value, ch) => expect(result.outputs.main[ch].slice(133)).toEqual(new Float32Array(frames - 133).fill(value)));
+  expect(result.diagnostics.scrubbedSamples).toBe(0);
+});
+
 test('revision wraps on reset/load and append does not invalidate a growing sample player', async () => {
   const processor = defineProcessor(() => {
     const take = instantiate(residentTakeRecorder, { capacity: 1024, sampleRate: 48000 }, { name: 'take' });

@@ -33,9 +33,12 @@ function bounded(value: Node<'f32'>, minimum: number, maximum: number, fallback 
   return select(value.eq(value), f64(value), f64(fallback)).clamp(minimum, maximum);
 }
 function wrap(position: Node<'f64'>, start: Node<'i32'>, end: Node<'i32'>) {
-  const length = f64(end.sub(start).max(1));
-  const relative = position.sub(f64(start));
-  return relative.sub(relative.div(length).floor().mul(length)).add(f64(start));
+  const origin = f64(start), length = f64(end.sub(start).max(1));
+  const relative = position.sub(origin);
+  const wrapped = relative.sub(relative.div(length).floor().mul(length)).add(origin);
+  // A tiny negative offset can round the remainder, or its sum with start, up
+  // to the exclusive end; an underflowing quotient can leave it just below start.
+  return select(wrapped.gte(origin.add(length)), origin, wrapped.max(origin));
 }
 
 /** A fixed-capacity mono sample, initially missing. No asset loader or streaming. */

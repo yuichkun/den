@@ -60,8 +60,10 @@ export const residentTakeRecorder = defineSubgraph((config: ResidentTakeRecorder
       const lo = start.clamp(0, capacity - 1), hi = end.clamp(0, capacity).min(length.read());
       const valid = hi.gt(lo);
       const safe = select(position.eq(position), position, f64(lo)).clamp(-2147483648, 2147483647);
-      const span = f64(hi.sub(lo).max(1)), relative = safe.sub(f64(lo));
-      const wrapped = relative.sub(relative.div(span).floor().mul(span)).add(f64(lo));
+      const origin = f64(lo), span = f64(hi.sub(lo).max(1)), relative = safe.sub(origin);
+      const remainder = relative.sub(relative.div(span).floor().mul(span)).add(origin);
+      // Same rounding guard as residentSample: keep loop reads inside [lo,hi).
+      const wrapped = select(remainder.gte(origin.add(span)), origin, remainder.max(origin));
       readPosition.write((loop ? wrapped : safe.clamp(f64(lo), f64(hi.sub(1).max(lo)))).mul(READ_POSITION_SCALE));
       const p = readPosition.read().div(READ_POSITION_SCALE);
       const whole = i32(p.floor()).clamp(0, capacity - 1), fraction = p.sub(f64(whole));
