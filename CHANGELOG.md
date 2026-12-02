@@ -5,6 +5,12 @@ and migration instructions first. Unreleased entries do not imply npm availabili
 
 ## Unreleased
 
+- Looping `residentSample` and `residentTakeRecorder` reads return the start
+  frame for a position a rounding error below the slice start, instead of the
+  frame at the exclusive end, which could be a stale tail after a shorter reload
+  or a logical recorder reset. A looping `samplePlayer` position stays inside
+  its slice after such a step.
+
 ## 0.2.0 — 2026-11-12
 
 - **Breaking:** requires `@unworklet/core` **0.6.0**. Update the compiler, offline
