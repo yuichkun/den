@@ -5,6 +5,8 @@ and migration instructions first. Unreleased entries do not imply npm availabili
 
 ## Unreleased
 
+## 0.2.1 — 2026-12-07
+
 - `residentSample` accepts a capacity up to 4,194,304 frames, and its new
   `write(data, offset)` loads PCM in chunks of up to `chunkCapacity` frames, so a
   long sound does not need a payload ring sized for all of it. `load` is unchanged.
@@ -13,6 +15,8 @@ and migration instructions first. Unreleased entries do not imply npm availabili
   frame at the exclusive end, which could be a stale tail after a shorter reload
   or a logical recorder reset. A looping `samplePlayer` position stays inside
   its slice after such a step.
+- Audio remains CANDIDATE. This release does not grant human listening approval
+  or clear the existing real-time capacity limitations.
 
 ## 0.2.0 — 2026-11-12
 
