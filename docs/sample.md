@@ -67,7 +67,10 @@ increments the revision and invalidates current playback. Later chunks keep the
 revision, so a player started after the first chunk plays on while the rest arrives
 and stops where the loaded length ends. An empty chunk at offset 0 unloads. The
 resident here reserves 16 × 16,384 × 4 = 1 MiB of payload ring and 3.84 MB of PCM;
-`load` at that capacity would reserve 61 MB of ring.
+`load` at that capacity would reserve 61 MB of ring. The PCM is reserved for the whole
+capacity whatever length is loaded, and is persistent snapshot state, so every
+snapshot carries it too: a maximum-capacity resident is 16 MiB of memory and 16 MiB
+of snapshot. Sounds longer than one resident need streaming, which den does not provide.
 
 The copy is a loop of `chunkCapacity` scalar writes in the message-dispatch phase,
 whatever the chunk's length. Unlike `load`, which copies raw bytes, each write goes

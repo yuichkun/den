@@ -121,6 +121,25 @@ test('65,536-frame resident and explicit 16-slot ingress retain last PCM and exa
  const compiled=await compile(processor,{sampleRate:48000}),driver=await compiled.driver.instantiate();const bytes=driver.memory.buffer.byteLength;for(let n=0;n<16;n++)driver.process();expect(driver.memory.buffer.byteLength).toBe(bytes);expect(bytes).toBeGreaterThanOrEqual(capacity*4*17);expect(bytes).toBeLessThan(5*1024*1024);expect(driver.scrubbedSamples()).toBe(0);
 });
 
+test('maximum 4,194,304-frame resident fills through a 16-slot chunk ingress, restores exactly and does not grow memory',async()=>{
+ const capacity=4194304,chunk=16384,processor=defineProcessor(()=>{
+  const sample=instantiate(residentSample,{capacity,sourceSampleRate:192000},{name:'asset'});
+  const load=event<{data:Float32Array;offset:number}>({from:'main',name:'load',capacity:CAPACITY_16,payloadCapacity:chunk*4});load.onReceive(x=>sample.write(x.data,i32(x.offset)));
+  const output=audioOutput({channels:3,name:'main'});
+  return{process(){forSample(i=>{output.ch(0).at(i).write(sample.read(f64(capacity-128).add(f64(i)),i32(0),i32(capacity),false));output.ch(1).at(i).write(f32(sample.length()));output.ch(2).at(i).write(f32(sample.revision()));});}};
+ });
+ const sound=Float32Array.from({length:capacity},(_,n)=>((n*7919)%2001-1000)/1024);
+ // One chunk per quantum: 256 chunks fill the resident without overflowing the ring.
+ const messages=Array.from({length:capacity/chunk},(_,n)=>({name:'load',atQuantum:n,payload:{data:sound.slice(n*chunk,(n+1)*chunk),offset:n*chunk}}));
+ const quanta=capacity/chunk+1,first=await renderOffline(processor,{sampleRate:48000,duration:duration(quanta*128,48000),messages});
+ const last=(quanta-1)*128,[tail,length,revision]=first.outputs.main;
+ expect(tail.slice(last)).toEqual(sound.slice(capacity-128));expect(length[last]).toBe(capacity);expect(revision[last]).toBe(1);
+ const pcm=new Float32Array(decodeSnapshot(first.state).slots.find(x=>x.name==='asset/pcm')!.data.slice().buffer);expect(pcm.length).toBe(capacity);// A manual scan: a 16 MiB toEqual diff takes most of a minute.
+ expect(pcm.findIndex((x,n)=>x!==sound[n])).toBe(-1);
+ const restored=await renderOffline(processor,{sampleRate:48000,duration:duration(128,48000),restore:first.state});expect(restored.outputs.main.map(x=>x.slice(0,128))).toEqual(first.outputs.main.map(x=>x.slice(last)));
+ const compiled=await compile(processor,{sampleRate:48000}),driver=await compiled.driver.instantiate();const bytes=driver.memory.buffer.byteLength;for(let n=0;n<16;n++)driver.process();expect(driver.memory.buffer.byteLength).toBe(bytes);expect(bytes).toBeGreaterThanOrEqual(capacity*4+16*chunk*4);expect(bytes).toBeLessThan(20*1024*1024);expect(first.diagnostics.scrubbedSamples).toBe(0);expect(driver.scrubbedSamples()).toBe(0);
+},60000);
+
 for(const loop of [false,true])test(`granular reset replays seed; pool 32 maximum and endpoint-zero window (loop=${loop})`,async()=>{
  const data=Float32Array.from({length:17},(_,i)=>i/17),frames=1024,rate=48000;
  const p=defineProcessor(()=>{
