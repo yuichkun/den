@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {audioInput,audioOutput,bool,CAPACITY_16,compile,decodeSnapshot,defineProcessor,encodeScalar,encodeSnapshot,event,f32,f64,i32,forSample,instantiate,type Node} from '@unworklet/core';
+import {audioInput,audioOutput,bool,CAPACITY_16,compile,decodeSnapshot,defineProcessor,encodeScalar,encodeSnapshot,event,f32,f64,i32,forSample,instantiate,state,type Node} from '@unworklet/core';
 import {renderOffline} from '@unworklet/offline';
 import {granularSource,multisamplePlayer,residentSample,samplePlayer,type SamplePlayerConfig} from '../src/sample.js';
 import {f,grainReference,playerReference,type GrainRow,type PlayerRow} from './fixtures/sample-reference.js';
@@ -80,7 +80,8 @@ for(const rate of rates){
  });
 }
 test('sample/granular construction constraints reject invalid metadata and pool/zone sizes',()=>{
- for(const capacity of [0,-1,1.5,65537,Infinity])expect(()=>defineProcessor(()=>{instantiate(residentSample,{capacity,sourceSampleRate:48000});return{process(){}};})).toThrow(RangeError);
+ for(const capacity of [0,-1,1.5,4194305,Infinity])expect(()=>defineProcessor(()=>{instantiate(residentSample,{capacity,sourceSampleRate:48000});return{process(){}};})).toThrow(RangeError);
+ for(const chunkCapacity of [0,1.5,65537])expect(()=>defineProcessor(()=>{instantiate(residentSample,{capacity:8,sourceSampleRate:48000,chunkCapacity});return{process(){}};})).toThrow(RangeError);
  for(const sourceSampleRate of [NaN,7999,192001])expect(()=>defineProcessor(()=>{instantiate(residentSample,{capacity:8,sourceSampleRate});return{process(){}};})).toThrow(RangeError);
  for(const count of [0,33])expect(()=>defineProcessor(()=>{const sample=instantiate(residentSample,{capacity:8,sourceSampleRate:48000},{name:'sample'});instantiate(granularSource,{sampleRate:48000,sample,maxGrains:count});return{process(){}};})).toThrow(RangeError);
  for(const zones of [[],Array(17).fill({})])expect(()=>defineProcessor(()=>{instantiate(multisamplePlayer,{sampleRate:48000,zones});return{process(){}};})).toThrow(RangeError);
@@ -105,7 +106,7 @@ test('public resident ingress: over-capacity truncation, empty/short replacement
  expect(full.diagnostics.scrubbedSamples).toBe(0);
 });
 
-test('maximum 65,536-frame resident and explicit 16-slot ingress retain last PCM and exact snapshot without memory growth',async()=>{
+test('65,536-frame resident and explicit 16-slot ingress retain last PCM and exact snapshot without memory growth',async()=>{
  const capacity=65536,processor=defineProcessor(()=>{
   const sample=instantiate(residentSample,{capacity,sourceSampleRate:192000},{name:'asset'});
   const load=event<{data:Float32Array}>({from:'main',name:'load',capacity:CAPACITY_16,payloadCapacity:capacity*4});load.onReceive(x=>sample.load(x.data));
@@ -298,4 +299,47 @@ test('shared resident read scratch cannot clobber deferred values from different
  const r=await renderOffline(p,{sampleRate:48000,duration:duration(128,48000),messages:[{name:'load',payload:{data:Float32Array.of(1,2,3,4,10,20,30,40)}}]});
  [1.25,17.5,1,2.5,(1.25+17.5-1)*2.5].forEach((v,ch)=>expect(r.outputs.main[ch]).toEqual(new Float32Array(128).fill(v)));
  const rest=await renderOffline(p,{sampleRate:48000,duration:duration(128,48000),restore:r.state});expect(rest.outputs.main).toEqual(r.outputs.main);expect(r.diagnostics.scrubbedSamples).toBe(0);
+});
+
+test('chunked resident write: a sound longer than one payload loads exactly, grows playback and reloads shorter',async()=>{
+ const capacity=200000,chunk=16384,processor=defineProcessor(()=>{
+  const sample=instantiate(residentSample,{capacity,sourceSampleRate:48000},{name:'asset'});
+  const load=event<{data:Float32Array;offset:number}>({from:'main',name:'load',capacity:CAPACITY_16,payloadCapacity:chunk*4});load.onReceive(x=>sample.write(x.data,i32(x.offset)));
+  const gate=event<{on:number}>({from:'main',name:'gate',capacity:CAPACITY_16}),held=state.bool(false).named('held');gate.onReceive(x=>held.write(x.on.gt(0)));
+  const player=instantiate(samplePlayer,{sampleRate:48000,sample},{name:'player'}),output=audioOutput({channels:3,name:'main'});
+  return{process(){forSample(i=>{const y=player.tick({gate:held.read(),trigger:bool(false),reset:bool(false),rate:f32(1)});output.ch(0).at(i).write(y.output);output.ch(1).at(i).write(f32(sample.length()));output.ch(2).at(i).write(f32(sample.revision()));});}};
+ });
+ const sound=Float32Array.from({length:190000},(_,n)=>.5*Math.sin(n*.001)+((n%7)+1)*.01),short=Float32Array.from({length:300},(_,n)=>-(n+1)/400);
+ const chunks=(data:Float32Array,first:number)=>Array.from({length:Math.ceil(data.length/chunk)},(_,n)=>({name:'load',atQuantum:first+n,payload:{data:data.slice(n*chunk,(n+1)*chunk),offset:n*chunk}}));
+ // The gate opens after the first chunk: playback runs on while later chunks extend the sound.
+ const quanta=1700,reloadAt=1600,result=await renderOffline(processor,{sampleRate:48000,duration:duration(quanta*128,48000),messages:[...chunks(sound,0),{name:'gate',atQuantum:1,payload:{on:1}},...chunks(short,reloadAt),{name:'gate',atQuantum:reloadAt+1,payload:{on:0}},{name:'gate',atQuantum:reloadAt+2,payload:{on:1}}]});
+ const [out,length,revision]=result.outputs.main;
+ expect(length[0]).toBe(chunk);expect(length[128*11]).toBe(sound.length);expect(revision[128*11]).toBe(1);
+ for(let n=0;n<sound.length;n++)if(out[128+n]!==sound[n])throw new Error(`frame ${n}: ${out[128+n]} != ${sound[n]}`);
+ expect(out.slice(128+sound.length,128*reloadAt)).toEqual(new Float32Array(128*reloadAt-128-sound.length));
+ // A chunk at offset 0 starts a new sound: the length follows it, and stale frames past it never play.
+ expect(length[128*reloadAt]).toBe(short.length);expect(revision[128*reloadAt]).toBe(2);
+ const again=128*(reloadAt+2);expect(out.slice(again,again+short.length)).toEqual(short);expect(out.slice(again+short.length)).toEqual(new Float32Array(out.length-again-short.length));
+ expect(result.diagnostics.scrubbedSamples).toBe(0);
+});
+
+test('chunked resident write clips to capacity and to chunkCapacity, and leaves other frames',async()=>{
+ const processor=defineProcessor(()=>{
+  const sample=instantiate(residentSample,{capacity:8,sourceSampleRate:48000,chunkCapacity:4},{name:'asset'});
+  const whole=event<{data:Float32Array}>({from:'main',name:'whole',capacity:CAPACITY_16,payloadCapacity:32});whole.onReceive(x=>sample.load(x.data));
+  const part=event<{data:Float32Array;offset:number}>({from:'main',name:'part',capacity:CAPACITY_16,payloadCapacity:32});part.onReceive(x=>sample.write(x.data,i32(x.offset)));
+  const output=audioOutput({channels:2,name:'main'});
+  return{process(){forSample(i=>{output.ch(0).at(i).write(sample.read(f64(i),i32(0),i32(8),false));output.ch(1).at(i).write(f32(sample.length()));});}};
+ });
+ const render=async(offset:number,data:number[],whole=[1,2,3,4,5,6,7,8])=>{const r=await renderOffline(processor,{sampleRate:48000,duration:duration(256,48000),messages:[{name:'whole',payload:{data:Float32Array.from(whole)}},{name:'part',atQuantum:1,payload:{data:Float32Array.from(data),offset}}]});return{length:r.outputs.main[1][128],pcm:decodeSnapshot(r.state).slots.find(x=>x.name==='asset/pcm')!.data};};
+ const bytes=(values:number[])=>new Uint8Array(Float32Array.from(values).buffer);
+ // Six frames sent: chunkCapacity keeps four.
+ expect(await render(2,[-1,-2,-3,-4,-5,-6])).toEqual({length:6,pcm:bytes([1,2,-1,-2,-3,-4,7,8])});
+ // Past the end of the resident: capacity keeps two.
+ expect(await render(6,[-1,-2,-3,-4])).toEqual({length:8,pcm:bytes([1,2,3,4,5,6,-1,-2])});
+ expect(await render(99,[-1,-2])).toEqual({length:8,pcm:bytes([1,2,3,4,5,6,7,8])});
+ expect(await render(-3,[-1])).toEqual({length:1,pcm:bytes([-1,2,3,4,5,6,7,8])});
+ // A chunk past the loaded length is dropped, so a gap cannot extend the length over stale frames.
+ expect(await render(5,[-1],[1,2,3])).toEqual({length:3,pcm:bytes([1,2,3,0,0,0,0,0])});
+ expect(await render(3,[-1],[1,2,3])).toEqual({length:4,pcm:bytes([1,2,3,-1,0,0,0,0])});
 });

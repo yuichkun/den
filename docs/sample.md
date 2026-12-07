@@ -11,7 +11,7 @@ and their configuration/control types from `@denaudio/den/sample`. Create named
 subgraph instances with native `instantiate`. One resident sample can be shared
 by multiple readers; player/grain state is private to each instance.
 
-A resident is **mono**, has a fixed capacity of 1–65,536 f32 frames and a fixed
+A resident is **mono**, has a fixed capacity of 1–4,194,304 f32 frames and a fixed
 source rate in [8,000,192,000] Hz. Its current loaded length is independent of
 capacity. Each player's `sampleRate` is its processor's `ctx.sampleRate`.
 Decoding, channel selection/downmixing and finite-PCM validation belong in the
@@ -40,6 +40,40 @@ replacement leaves unreachable bytes in the fixed buffer but all readers clamp
 to the new length, so old data cannot leak into playback. The unused tail remains in native snapshots
 until overwritten; replacement/unload is logical invalidation, **not secure erasure**.
 
+### Chunked loading
+
+`load` needs one payload as large as the whole sound, and the payload ring reserves
+that budget for each of its slots. For a longer sound, send it in chunks and call
+`write(data, offset)` instead:
+
+```ts
+const sample = instantiate(residentSample,
+  { capacity: 960000, sourceSampleRate: 48000 }, { name: 'sample' });
+const load = event<{ data: Float32Array; offset: number }>({
+  from: 'main', name: 'load', capacity: CAPACITY_16,
+  payloadCapacity: 16384 * Float32Array.BYTES_PER_ELEMENT,
+});
+load.onReceive(({ data, offset }) => sample.write(data, i32(offset)));
+```
+
+`write` copies at most `chunkCapacity` frames (1–65,536, default
+`min(capacity, 16,384)`) to `offset`, clipped to the resident's capacity, and leaves
+the other frames as they are. The loaded length becomes the end of the chunk, so send
+chunks in ascending order. A chunk whose offset is past the loaded length is dropped
+and changes nothing, so a lost or skipped chunk cannot expose frames left by an earlier
+sound: the sound ends at the last contiguous chunk, and the sender must resend from the
+gap. A chunk at offset 0 or below starts a new sound: it
+increments the revision and invalidates current playback. Later chunks keep the
+revision, so a player started after the first chunk plays on while the rest arrives
+and stops where the loaded length ends. An empty chunk at offset 0 unloads. The
+resident here reserves 16 × 16,384 × 4 = 1 MiB of payload ring and 3.84 MB of PCM;
+`load` at that capacity would reserve 61 MB of ring.
+
+The copy is a loop of `chunkCapacity` scalar writes in the message-dispatch phase,
+whatever the chunk's length. The ring holds 16 chunks: sending more before the
+processor has dispatched them overflows it, and the sender must pace chunks and
+handle rejection. den provides no pacing or acknowledgement.
+
 **Loading is not callback-free.** `Buffer.copyFrom` is a bounded native
 `memory.copy` in the process message-dispatch phase, before that quantum's audio
 samples. Prepare/decode outside the callback, preload with playback gated off,
@@ -49,9 +83,9 @@ postMessage fallback can allocate on the audio thread; offline tests do not
 establish live transport safety.
 
 Specify `CAPACITY_16` explicitly. Core 0.4.1 allocates the payload budget once per
-ring slot: at the maximum resident size, 16 × 65,536 × 4 = 4 MiB for the payload
+ring slot: for a 65,536-frame resident loaded with `load`, 16 × 65,536 × 4 = 4 MiB for the payload
 ring, plus 256 KiB PCM and small ring/state overhead. Multiple ingress/resident
-pairs multiply this budget. Sixteen distinct maximum-capacity residents, each
+pairs multiply this budget. Sixteen distinct 65,536-frame residents, each
 with its own 16-slot ingress, reserve 64 MiB payload + 4 MiB PCM before ring/state
 overhead; that bank is materially more expensive than 16 zones sharing one resident
 (4 MiB payload + 256 KiB PCM). Simultaneously queued full loads also copy 4 MiB
