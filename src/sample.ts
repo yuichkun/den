@@ -30,7 +30,8 @@ export interface ChunkedResidentSample extends ResidentSample {
    * payload in ascending, contiguous chunks. Copies up to chunkCapacity frames to `offset`,
    * clipped to capacity; the loaded length becomes the end of the chunk. A chunk at offset 0
    * or below starts a new sound and invalidates current playback; later chunks extend it.
-   * A chunk whose offset is past the loaded length is dropped. */
+   * A chunk whose offset is past the loaded length is dropped. Unlike load's raw copy, the
+   * native scalar store flushes magnitudes below 1e-30 to zero. */
   write(data: TypedArrayFieldRef<'f32'>, offset: Node<'i32'>): void;
 }
 function sampleRate(rate: number) {

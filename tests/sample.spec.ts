@@ -342,4 +342,8 @@ test('chunked resident write clips to capacity and to chunkCapacity, and leaves 
  // A chunk past the loaded length is dropped, so a gap cannot extend the length over stale frames.
  expect(await render(5,[-1],[1,2,3])).toEqual({length:3,pcm:bytes([1,2,3,0,0,0,0,0])});
  expect(await render(3,[-1],[1,2,3])).toEqual({length:4,pcm:bytes([1,2,3,-1,0,0,0,0])});
+ // Unlike load's raw copy, write stores through the native scalar store: magnitudes below 1e-30
+ // become zero, in the chunk and in the frames after it that the fixed loop rewrites (here 6..7,
+ // past the loaded length). Smaller normal values are kept.
+ expect(await render(4,[1e-20,1e-40],[1,2,3,4,5,6,7,1e-40])).toEqual({length:6,pcm:bytes([1,2,3,4,1e-20,0,7,0])});
 });
