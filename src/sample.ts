@@ -1,4 +1,4 @@
-import { bool, defineSubgraph, f32, f64, i32, instantiate, select, state, type Node, type TypedArrayFieldRef } from '@unworklet/core';
+import { bool, defineSubgraph, f32, f64, forIndex, i32, instantiate, select, state, type Node, type TypedArrayFieldRef } from '@unworklet/core';
 
 // Native floating scalar stores flush magnitudes below 1e-30. Exact binary
 // scaling preserves meaningful subnormal control/position contributions.
@@ -6,9 +6,11 @@ const CONTROL_SCALE = 2 ** 128;
 const READ_POSITION_SCALE = 2 ** 192;
 
 export interface ResidentSampleConfig {
-  /** Fixed mono PCM capacity, 1..65,536 frames; decoding/file I/O run outside the processor. */
+  /** Fixed mono PCM capacity, 1..4,194,304 frames; decoding/file I/O run outside the processor. */
   capacity: number;
   sourceSampleRate: number;
+  /** Most frames one `write` copies, 1..65,536; default min(capacity, 16,384). */
+  chunkCapacity?: number;
 }
 export interface ResidentSample {
   readonly capacity: number;
@@ -22,6 +24,15 @@ export interface ResidentSample {
   /** Linear interpolation; end is exclusive and clipped to loaded length.
    * NaN position uses start; other positions saturate to the signed i32 frame range. */
   read(position: Node<'f64'>, start: Node<'i32'>, end: Node<'i32'>, loop: boolean): Node<'f32'>;
+}
+export interface ChunkedResidentSample extends ResidentSample {
+  /** Call in event<{data:Float32Array;offset:number}>.onReceive to load PCM longer than one
+   * payload in ascending, contiguous chunks. Copies up to chunkCapacity frames to `offset`,
+   * clipped to capacity; the loaded length becomes the end of the chunk. A chunk at offset 0
+   * or below starts a new sound and invalidates current playback; later chunks extend it.
+   * A chunk whose offset is past the loaded length is dropped. Unlike load's raw copy, the
+   * native scalar store flushes magnitudes below 1e-30 to zero. */
+  write(data: TypedArrayFieldRef<'f32'>, offset: Node<'i32'>): void;
 }
 function sampleRate(rate: number) {
   if (!Number.isFinite(rate) || rate < 8000 || rate > 192000) throw new RangeError('sample rate must be in [8000,192000] Hz');
@@ -42,8 +53,10 @@ function wrap(position: Node<'f64'>, start: Node<'i32'>, end: Node<'i32'>) {
 }
 
 /** A fixed-capacity mono sample, initially missing. No asset loader or streaming. */
-export const residentSample = defineSubgraph((config: ResidentSampleConfig): ResidentSample => {
-  integer(config.capacity, 1, 65536, 'sample capacity'); sampleRate(config.sourceSampleRate);
+export const residentSample = defineSubgraph((config: ResidentSampleConfig): ChunkedResidentSample => {
+  integer(config.capacity, 1, 4194304, 'sample capacity'); sampleRate(config.sourceSampleRate);
+  const chunk = config.chunkCapacity ?? Math.min(config.capacity, 16384);
+  integer(chunk, 1, 65536, 'chunk capacity');
   const pcm = state.buffer.f32({ size: config.capacity }).expose({ name: 'pcm', snapshot: 'persistent' });
   const length = state.i32(0).named('length'), revision = state.i32(0).named('revision');
   // A native transient scalar captures normalization once per read, including
@@ -52,6 +65,18 @@ export const residentSample = defineSubgraph((config: ResidentSampleConfig): Res
   return {
     capacity: config.capacity, sourceSampleRate: config.sourceSampleRate,
     load(data) { pcm.copyFrom(data); length.write(data.length.clamp(0, config.capacity)); revision.write(revision.read().add(1)); },
+    write(data, offset) {
+      // A chunk past the loaded length is dropped: a lost or skipped chunk must
+      // not extend the length over frames left by an earlier sound.
+      const fresh = offset.lte(0), accepted = fresh.or(offset.lte(length.read()));
+      const from = offset.clamp(0, config.capacity);
+      const count = select(accepted, data.length.clamp(0, chunk).min(i32(config.capacity).sub(from)), i32(0));
+      forIndex(chunk, index => {
+        const frame = from.add(index).min(config.capacity - 1);
+        pcm.write(frame, select(index.lt(count), data.at(index), pcm.read(frame)));
+      });
+      length.write(select(accepted, from.add(count), length.read())); revision.write(revision.read().add(select(fresh, i32(1), i32(0))));
+    },
     length() { return length.read(); }, revision() { return revision.read(); },
     read(position, start, end, loop) {
       const lo = start.clamp(0, config.capacity - 1), hi = end.clamp(0, config.capacity).min(length.read());

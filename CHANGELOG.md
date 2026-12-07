@@ -5,6 +5,9 @@ and migration instructions first. Unreleased entries do not imply npm availabili
 
 ## Unreleased
 
+- `residentSample` accepts a capacity up to 4,194,304 frames, and its new
+  `write(data, offset)` loads PCM in chunks of up to `chunkCapacity` frames, so a
+  long sound does not need a payload ring sized for all of it. `load` is unchanged.
 - Looping `residentSample` and `residentTakeRecorder` reads return the start
   frame for a position a rounding error below the slice start, instead of the
   frame at the exclusive end, which could be a stale tail after a shorter reload
