@@ -70,7 +70,12 @@ resident here reserves 16 × 16,384 × 4 = 1 MiB of payload ring and 3.84 MB of 
 `load` at that capacity would reserve 61 MB of ring.
 
 The copy is a loop of `chunkCapacity` scalar writes in the message-dispatch phase,
-whatever the chunk's length. The ring holds 16 chunks: sending more before the
+whatever the chunk's length. Unlike `load`, which copies raw bytes, each write goes
+through the native scalar store, which flushes magnitudes below 1e-30 (about
+−600 dBFS) to zero; use `load` when such values must stay bit-exact. Iterations past
+the chunk's end rewrite frames with their own value, which applies the same flush
+there. Those frames lie past the loaded length, except that a chunk at or past
+capacity sent to a full resident rewrites the last frame. The ring holds 16 chunks: sending more before the
 processor has dispatched them overflows it, and the sender must pace chunks and
 handle rejection. den provides no pacing or acknowledgement.
 
