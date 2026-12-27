@@ -4,9 +4,11 @@
 `bandedWavetableSource`, `PreparedWavetableBands`, `WavetableBandsOptions` and
 `BandedWavetableConfig`. The unbanded `wavetableSource` retains its layout and
 control contract with the cycle-local precision correction documented separately.
-Oscillator and instrument behavior is unchanged. This candidate implements the original catalog group's
-host-prepared pitch-band assets and shared native reader; it is not an approved
-sound or a claim of equivalence to another synth.
+Oscillator and instrument behavior is unchanged. This candidate implements the
+host-prepared pitch-band assets of
+[catalog group 1](catalog-status.md#catalog-coverage-and-next-lanes) and their
+shared native reader; it is not an approved sound or a claim of equivalence to
+another synth.
 
 ## Host preparation and provenance
 

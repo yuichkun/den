@@ -1,4 +1,4 @@
-// Dedicated GEN-621 fixture; independent unbounded timeline/biquad oracle.
+// Dedicated delay-settings fixture; independent unbounded timeline/biquad oracle.
 import assert from 'node:assert/strict';
 import { audioInput, audioOutput, defineProcessor, forSample, instantiate, f32 } from '@unworklet/core';
 import { renderOffline } from '@unworklet/offline';

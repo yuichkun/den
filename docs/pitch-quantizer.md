@@ -1,6 +1,6 @@
 # Octave-periodic musical pitch quantizer
 
-`@denaudio/den/pitch-quantizer` exports `pitchQuantizer`, `PitchQuantizerConfig`, and `PitchQuantizerOutput`. This is the catalog group 5 musical-quantize candidate. It quantizes a pitch-control signal using native unworklet 0.4.1 DSP. It does not detect pitch in audio, tune an audio recording, quantize event timing, or deliver MIDI to a host.
+`@denaudio/den/pitch-quantizer` exports `pitchQuantizer`, `PitchQuantizerConfig`, and `PitchQuantizerOutput`. This is the musical-quantize candidate of [catalog group 5](catalog-status.md#catalog-coverage-and-next-lanes). It quantizes a pitch-control signal using native unworklet 0.4.1 DSP. It does not detect pitch in audio, tune an audio recording, quantize event timing, or deliver MIDI to a host.
 
 ## Construction and use
 
@@ -52,4 +52,4 @@ The source tests exercise native rendering against an independent exhaustive loc
 
 Work per sample and captured graph size are linear in the fixed degree count. All candidates are evaluated; this is not a promise of automatic control-rate scheduling. No browser/hardware real-time acceptance, auditory approval, note-host delivery, adaptive tuning, or perceptual pitch quality is claimed. Test and audition artifacts remain CANDIDATE.
 
-Scope source: [den catalog, group 5](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3). The numerical policy above is this implementation's explicit bounded interpretation of musical quantize, not a feature-equivalence claim about a referenced product.
+The numerical policy above is this implementation's explicit bounded interpretation of musical quantize, not a feature-equivalence claim about a referenced product.

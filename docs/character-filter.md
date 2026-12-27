@@ -1,7 +1,7 @@
 # Bounded nonlinear character low-pass
 
 Status: CANDIDATE. This is the representative nonlinear filter in
-[catalog group 6](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3).
+[catalog group 6](catalog-status.md#catalog-coverage-and-next-lanes).
 It is a four-stage saturating feedback low-pass with a deliberately discrete
 topology. It does not claim to reproduce a particular analog circuit.
 The existing clean filter, SVF, EQ, instrument and sounds are unchanged.
@@ -134,6 +134,6 @@ listening approval, approved golden, all-device real-time clearance, maximum
 voice count or universal perceptual quality is established by these tests.
 
 The formulas above define an original discrete model and independent oracle;
-no third-party circuit source or preset is bundled. The catalog's
+no third-party circuit source or preset is bundled. The
 [Cytomic paper collection](https://cytomic.com/technical-papers/) is background
 for distinguishing topology and response, not evidence of sonic equivalence.

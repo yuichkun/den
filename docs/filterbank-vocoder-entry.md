@@ -1,6 +1,6 @@
 # Fixed filter-bank vocoder candidate
 
-Catalog group 11 explicitly includes a filter-bank vocoder. This entry is a bounded native implementation on unworklet 0.4.1, using the reviewed den TPT state-variable filter and peak envelope follower. It is independent of the STFT/phase-vocoder processors. It does not claim speech intelligibility, commercial equivalence, or human-approved sound quality.
+This is the filter-bank vocoder of [catalog group 11](catalog-status.md#catalog-coverage-and-next-lanes). The entry is a bounded native implementation on unworklet 0.4.1, using the reviewed den TPT state-variable filter and peak envelope follower. It is independent of the STFT/phase-vocoder processors. It does not claim speech intelligibility, commercial equivalence, or human-approved sound quality.
 
 ## Contract
 

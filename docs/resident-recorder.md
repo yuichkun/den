@@ -1,8 +1,8 @@
 # Resident take recorder candidate
 
-Status: **CANDIDATE / NOT_CLEARED**. Catalog §3 describes sample/live-buffer
-sources, fixed-capacity storage, and read/write competition. This module adds a
-bounded native take writer that composes with the existing sample readers.
+Status: **CANDIDATE / NOT_CLEARED**. This module adds a bounded
+native take writer to [catalog group 3](catalog-status.md#catalog-coverage-and-next-lanes).
+It composes with the existing sample readers.
 It is not a microphone permission layer, recorder application, rolling history,
 overdub looper, streaming engine, or realtime/listening approval.
 

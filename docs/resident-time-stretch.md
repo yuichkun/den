@@ -1,10 +1,12 @@
 # Bounded resident WSOLA time stretching
 
-Status: **CANDIDATE**, catalog §11. `residentTimeStretch` from
-`@denaudio/den/resident-time-stretch` changes resident mono duration independently
-of grain-local pitch. It is a waveform-similarity overlap-add (WSOLA) variant with
-fixed sparse comparison points. This is not a renamed two-head live pitch delay,
-a phase vocoder, formant preservation or a transparent general-purpose stretcher.
+Status: **CANDIDATE**,
+[catalog group 11](catalog-status.md#catalog-coverage-and-next-lanes).
+`residentTimeStretch` from `@denaudio/den/resident-time-stretch` changes resident
+mono duration independently of grain-local pitch. It is a waveform-similarity
+overlap-add (WSOLA) variant with fixed sparse comparison points. This is not a
+renamed two-head live pitch delay, a phase vocoder, formant preservation or a
+transparent general-purpose stretcher.
 
 ## Entry, native ownership and cost
 

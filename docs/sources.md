@@ -1,6 +1,6 @@
 # Candidate source and resonator catalogue
 
-These modules extend the catalogue's FM/PM, additive, unison and tuned/modal resonator groups. They use unworklet 0.4.1 and the existing oscillator and delay-readhead. Existing instrument, voice policy, envelopes and initial presets are unchanged. Compose their outputs with the existing envelope/filter/voice instead of introducing another engine framework.
+These modules cover the unison, FM/PM, additive and tuned/modal resonator parts of [catalog groups 1 and 2](catalog-status.md#catalog-coverage-and-next-lanes). They use unworklet 0.4.1 and the existing oscillator and delay-readhead. Existing instrument, voice policy, envelopes and initial presets are unchanged. Compose their outputs with the existing envelope/filter/voice instead of introducing another engine framework.
 
 All new audio is **CANDIDATE**, not a listening-approved golden. These modules are not a commercial-instrument equivalence claim. Sample, granular, spectral/FFT, arbitrary operator routing, automatic anti-aliasing and stochastic exciters are outside this slice.
 

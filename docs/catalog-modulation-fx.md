@@ -2,7 +2,7 @@
 
 Status: **CANDIDATE**. These are composable DSP modules, not human-approved sounds,
 finished room/plate emulations, or a browser real-time performance guarantee.
-The catalog source is [sections 8 and 10](https://www.notion.so/3ef449b4e81d817db1acf1fff48779b3).
+They cover [catalog groups 8 and 10](catalog-status.md#catalog-coverage-and-next-lanes).
 
 Public entries:
 

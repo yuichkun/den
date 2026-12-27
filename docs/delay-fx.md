@@ -1,4 +1,4 @@
-# Stereo delay FX — GEN-618 / GEN-620
+# Stereo delay FX
 
 One `delayFx` unworklet subgraph composes the existing readhead, low-pass and LFO.
 It has no loader, parameter registry, state codec, routing framework, extra effect
@@ -40,7 +40,8 @@ and cause Doppler pitch motion. LFO modulation uses the same moving-head behavio
 right phase 0.5 gives opposite motion, while phase 0 and equal taps preserve dual
 mono. Dry/wet or bypass steps can also click. These discontinuities are explicit
 policies, not a claim of sound approval. No arbitrary audio-rate modulation
-anti-alias guarantee is made. GEN-621's two musical settings remain separate.
+anti-alias guarantee is made. The two musical [delay settings](delay-settings.md)
+remain separate.
 
 ## Capacity rejection and clipping
 

@@ -1,6 +1,7 @@
 # Live history granular reader candidate
 
-Status: **CANDIDATE / NOT_CLEARED**. This bounded catalog §3 reader consumes the
+Status: **CANDIDATE / NOT_CLEARED**. This bounded reader of
+[catalog group 3](catalog-status.md#catalog-coverage-and-next-lanes) consumes the
 native rolling history from `@denaudio/den/live-buffer`. It supplies a fixed grain
 pool and windows, without an input device, loader, density scheduler, random
 jitter, host transport or streaming contract. Existing resident sample readers

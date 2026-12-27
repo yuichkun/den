@@ -1,6 +1,7 @@
 # Bin-centered spectral freeze candidate
 
-Source scope: catalog group 11, [Pitch / time / STFT / spectral engine](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3).
+Scope: pitch / time / STFT in
+[catalog group 11](catalog-status.md#catalog-coverage-and-next-lanes).
 This separate native STFT effect is not the FDN reverb freeze. It uses the reviewed
 STFT/FFT sources unchanged, with a bounded construction-time spectrum hook.
 CANDIDATE only: no human sound approval, browser/realtime clearance, transparent

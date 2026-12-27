@@ -1,13 +1,13 @@
 # Filter and oscillator numerical contract
 
-GEN-612 and GEN-613. Implemented as unworklet 0.4.1 `defineSubgraph`
-declarations, with required immutable configuration and independent named state.
-Call each instance's `tick` once per sample, inside `forSample`. All signal
-arguments are finite `Node<'f32'>`; reset is `Node<'bool'>`. Configuration rate
-must equal the compiled/rendered rate. The numerical construction domain is
-8000–192000 Hz; acceptance renders are separately 44100, 48000 and 96000 Hz.
-No parameter, MIDI, routing, state codec, noise generator or loader is added.
-For percussion noise, compose the existing unworklet `noiseSource` in the engine.
+Both are unworklet 0.4.1 `defineSubgraph` declarations, with required immutable
+configuration and independent named state. Call each instance's `tick` once per
+sample, inside `forSample`. All signal arguments are finite `Node<'f32'>`; reset is
+`Node<'bool'>`. Configuration rate must equal the compiled/rendered rate. The
+numerical construction domain is 8000–192000 Hz; acceptance renders are separately
+44100, 48000 and 96000 Hz. No parameter, MIDI, routing, state codec, noise generator
+or loader is added. For percussion noise, compose the existing unworklet
+`noiseSource` in the engine.
 
 ## Low-pass
 

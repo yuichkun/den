@@ -1,6 +1,6 @@
 # Bounded performance candidates
 
-Status: CANDIDATE. Catalog §4 extension; existing `voicePolicy`, instrument, presets and MIDI runtime are unchanged. This is not general MPE support, hardware validation, real-time acceptance or human-approved sound.
+Status: CANDIDATE. An extension of [catalog group 4](catalog-status.md#catalog-coverage-and-next-lanes); existing `voicePolicy`, instrument, presets and MIDI runtime are unchanged. This is not general MPE support, hardware validation, real-time acceptance or human-approved sound.
 
 ## Public surface
 

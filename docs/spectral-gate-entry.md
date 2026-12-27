@@ -1,9 +1,9 @@
 # Framewise spectral gate entry proposal
 
-Status: root-approved bounded entry; implementation validation is separate. Source scope: catalog group
-11, [Pitch / time / STFT / spectral engine](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3).
+Status: bounded entry; implementation validation is separate. Scope: pitch / time /
+STFT in [catalog group 11](catalog-status.md#catalog-coverage-and-next-lanes).
 This is one bounded spectral effect built on the independently reviewed
-`4be1c9991459ea559102a5fa8fd76fb3d52a94b9` STFT framing.
+[STFT framing](spectral.md).
 
 ## API and meaning
 

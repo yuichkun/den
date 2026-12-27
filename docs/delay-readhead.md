@@ -1,4 +1,4 @@
-# Delay readhead — GEN-615
+# Delay readhead
 
 `src/delay-readhead.ts` supplies `delayReadhead` and `DelayReadheadConfig`.
 It is a mono unworklet subgraph, with no feedback, filter, stereo, mix, or tempo

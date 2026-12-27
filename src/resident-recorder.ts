@@ -28,7 +28,7 @@ const READ_POSITION_SCALE = 2 ** 192;
 const PCM_SCALE = 2 ** 128;
 const F32_MAX = 3.4028234663852886e38;
 
-/** Native finite take/pause/resume writer for catalog §3. Exact binary scaling
+/** Native finite take/pause/resume writer. Exact binary scaling
  * retains finite f32 input below core's scalar-store floor. No overdub, circular
  * overwrite, gain, device input, transport, or realtime guarantee. */
 export const residentTakeRecorder = defineSubgraph((config: ResidentTakeRecorderConfig): ResidentTakeRecorder => {
