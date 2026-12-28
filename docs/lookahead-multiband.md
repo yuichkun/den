@@ -1,6 +1,7 @@
 # Lookahead limiter and three-band dynamics candidates
 
-Status: **CANDIDATE**. These additive modules extend catalog section 9 with a
+Status: **CANDIDATE**. These additive modules extend
+[catalog group 9](catalog-status.md#catalog-coverage-and-next-lanes) with a
 bounded sample-peak lookahead limiter and a phase-compensated three-band
 composition. They reuse unworklet 0.4.1 and the existing reviewed peak follower,
 LR4 crossover and dynamics. Generated audio is not a golden or human-approved
@@ -8,7 +9,7 @@ sound. Offline correctness is not browser or hardware real-time clearance.
 
 ## Measured real-time boundary
 
-The first clean packed proof (`a2f2b0e`, 2026-10-05) measured the full
+The first clean packed proof (2026-10-05) measured the full
 17-output three-band fixture at 44.1/48/96 kHz. It exceeded the local 128-frame
 quantum budget in **28/512, 66/512 and 221/512 blocks**, respectively. P99 times
 were 4.59/5.01/4.40 ms. At 96 kHz its median was 1.277 ms against a 1.333 ms

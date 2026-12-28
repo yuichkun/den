@@ -5,7 +5,8 @@ everyNSamples)` uses the existing stride-1 `forSample` scheduler. This is a smal
 uniform-partition frequency-domain convolution, not a direct FIR relabeled as
 FFT processing. It is CANDIDATE and has no human or realtime acceptance.
 The initial B<=32 and IR<=128-sample range is a bounded partitioning/FIR proof,
-not a practical convolution-reverb or complete catalog §10 capability.
+not a practical convolution-reverb or complete
+[catalog group 10](catalog-status.md#catalog-coverage-and-next-lanes) capability.
 
 ## Contract
 

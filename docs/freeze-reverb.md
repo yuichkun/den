@@ -5,7 +5,7 @@ musical approval, browser behavior, or realtime deadline safety.
 
 ## Catalog fit and public entry
 
-Original [catalog §10](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3)
+[Catalog group 10](catalog-status.md#catalog-coverage-and-next-lanes)
 separates algorithmic FDN, convolution, and special tails including freeze/shimmer.
 This is a bounded special-tail extension: four unequal integer delays with a
 Hadamard/2 feedback matrix and an excitation/loss transition into a frozen loop.
@@ -133,7 +133,7 @@ is not a browser, hardware, or deadline certificate. Failure logs and consumers
 are retained for inspection. No host-render replacement stands in for native DSP.
 
 Implementation is original TypeScript/unworklet composition. No third-party DSP
-code or audio assets were copied. The catalog's
+code or audio assets were copied. The
 [lossless FDN paper](https://arxiv.org/abs/1606.07729) motivates the distinction
 between mathematical losslessness and actual reverb quality; it is not validation
 of this implementation. Listen to hashed CANDIDATE material before musical approval.

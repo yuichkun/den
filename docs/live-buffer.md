@@ -1,10 +1,11 @@
 # Rolling live sample buffer candidate
 
-Status: **CANDIDATE / NOT_CLEARED**. Catalog §3 calls out fixed-capacity live
-history, its age and read/write competition. This module provides that native
-storage/read contract. It adds no microphone/device capture, host transport,
-streaming, overdub, sample loader, grain scheduler, normalization or limiter.
-Audio and builds produced by its tests are not listening-approved goldens.
+Status: **CANDIDATE / NOT_CLEARED**. This module provides the native storage/read
+contract for the fixed-capacity live history in
+[catalog group 3](catalog-status.md#catalog-coverage-and-next-lanes), with its age
+and read/write competition. It adds no microphone/device capture, host transport,
+streaming, overdub, sample loader, grain scheduler, normalization or limiter. Audio
+and builds produced by its tests are not listening-approved goldens.
 
 ## Entry and coordinates
 

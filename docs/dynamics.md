@@ -1,11 +1,11 @@
 # Dynamics and envelope follower candidate
 
 Status: **CANDIDATE**. Implements the single-band detector/gain-law part of
-[catalog sections 5 and 9](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3).
-It is not a lookahead/true-peak limiter, multiband processor, or an assertion of
-listening approval. The original voice feedback concerned earlier candidates,
-not these algorithms or generated clips. Independent final review and aggregate integration verification remain
-separate gates.
+[catalog groups 5 and 9](catalog-status.md#catalog-coverage-and-next-lanes). It is
+not a lookahead/true-peak limiter, multiband processor, or an assertion of listening
+approval. The feedback in the [acceptance record](initial-acceptance.md) concerned
+earlier candidates, not these algorithms or generated clips. Independent final
+review and aggregate integration verification remain separate gates.
 
 ## Composition and boundaries
 

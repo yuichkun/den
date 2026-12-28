@@ -1,6 +1,7 @@
 # Resident sample, multisample and granular candidates
 
-Status: **CANDIDATE**. These are bounded DSP building blocks for catalog §3.
+Status: **CANDIDATE**. These are bounded DSP building blocks for
+[catalog group 3](catalog-status.md#catalog-coverage-and-next-lanes).
 No listening approval, bandlimited claim, browser/host delivery proof, streaming,
 asset loader, hardware latency or real-time deadline guarantee is implied.
 

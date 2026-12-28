@@ -49,7 +49,7 @@ Contracts, controls and limitations are detailed in [filters](catalog-filters.md
 [limiter/multiband](lookahead-multiband.md), [editable curves](curve-shaper.md)
 [fixed oversampling](oversampled-drive.md), [dual-head transitions](dual-head-delay.md),
 [windowed pitch shift](windowed-pitch-shift.md), [lower-zone expression](mpe-expression.md),
-[spectral gating](spectral-gate.md), [prepared convolution](prepared-convolution.md),
+[spectral gating](spectral-gate-entry.md), [prepared convolution](prepared-convolution.md),
 [crossfaded loops](loop-crossfade.md), [take recording](resident-recorder.md),
 [rolling live history](live-buffer.md),
 [live-granular reading](live-granular.md),
@@ -115,9 +115,9 @@ NOT_CLEARED. Full exact-head CI, independent review, completed post-Ready automa
 and issue resolution precede
 merge; this document itself does not certify that a pending run has completed.
 
-## Original catalog coverage and next lanes
+## Catalog coverage and next lanes
 
-| Original group | Current boundary / remaining work |
+| Group | Current boundary / remaining work |
 | --- | --- |
 | 1. Wavetable / VA / unison | Sine/saw/unison plus resident wavetable, pulse/triangle and seeded-noise candidates. Host-prepared pitch-band tables are included with explicit interpolation-image limits; richer table materials and higher-order antialiasing remain |
 | 2. FM / PM / additive / resonators | Bounded candidates included above with independent tuning/sideband/decay and alias evidence. General antialiasing or maximum-capacity real-time support is not implied |

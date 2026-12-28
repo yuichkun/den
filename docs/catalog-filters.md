@@ -113,13 +113,13 @@ listening approval is established by these tests.
 
 ## Rejected implementation retained in history
 
-The rejected `tests/fixtures/eq-before-tpt.ts` (from the first local catalog
-commit `4235a0a`) retains the time-varying transposed direct-form II EQ.
-Independent review found peaking-state amplification to peak 23939.65 at
-44.1 kHz with a normalized 0.1 sine, Q=10, +24 dB and 100 Hz logarithmic cutoff
-modulation; 1 kHz modulation overflowed/scrubbed. Static impulse agreement did
-not detect this. That realization is rejected and preserved as a non-shipping counterexample
-fixture. A regression confirms it scrubs under the same input that the TPT
-replacement handles with zero scrubs. The reproductions are now mandatory regressions;
-no threshold was raised to accept the rejected behavior. This correction changes
-only the unmerged new catalog EQ, not the existing initial candidate's DSP.
+The rejected `tests/fixtures/eq-before-tpt.ts` retains the time-varying transposed
+direct-form II EQ. Independent review found peaking-state amplification to peak
+23939.65 at 44.1 kHz with a normalized 0.1 sine, Q=10, +24 dB and 100 Hz logarithmic
+cutoff modulation; 1 kHz modulation overflowed/scrubbed. Static impulse agreement
+did not detect this. That realization is rejected and preserved as a non-shipping
+counterexample fixture. A regression confirms it scrubs under the same input that
+the TPT replacement handles with zero scrubs. The reproductions are now mandatory
+regressions; no threshold was raised to accept the rejected behavior. This
+correction changes only the unmerged new catalog EQ, not the existing initial
+candidate's DSP.

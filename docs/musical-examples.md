@@ -1,7 +1,8 @@
 # Musical chains and original materials
 
-Status: **CANDIDATE**. Four small, editable unworklet compositions address original
-catalog groups 12 (concrete chains/blends) and 13 (sounds/configurations/materials).
+Status: **CANDIDATE**. Four small, editable unworklet compositions address
+[catalog groups](catalog-status.md#catalog-coverage-and-next-lanes) 12 (concrete
+chains/blends) and 13 (sounds/configurations/materials).
 Their A/B variants form a separate future listening group. None inherits the
 initial five settings' listening feedback, golden status, or runtime clearance.
 No original instrument or delay setting is changed.

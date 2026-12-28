@@ -1,6 +1,7 @@
 # Drive, fixed waveshapers, and reduction
 
-Status: **CANDIDATE**. This implements catalog §7's fixed curves and a separate
+Status: **CANDIDATE**. This implements the fixed curves of
+[catalog group 7](catalog-status.md#catalog-coverage-and-next-lanes) and a separate
 intentional reduction effect. It is not an approved sound or a claim of matching
 another product. Import `drive` and `reduction` from `@denaudio/den/drive`.
 

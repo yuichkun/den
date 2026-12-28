@@ -8,9 +8,9 @@ settings or dependencies. It is not a registry release or a real-time clearance.
 
 The owner supplied positive feedback on the three dry sounds and the integrated
 sound/FX preview on 2026-10-05. That candidate listening feedback is recorded in
-[the acceptance record](initial-acceptance.md). No identical listening request is
-pending. Exact-hash golden promotion remains separate; general physical-device
-stability and the instrument runtime gate remain NOT_CLEARED.
+[the acceptance record](initial-acceptance.md). Exact-hash golden promotion remains
+separate; general physical-device stability and the instrument runtime gate remain
+NOT_CLEARED.
 
 The isolated `tests/integration-consumer` imports the public `./instrument` and
 `./delay-fx` and `./delay-settings` subpaths from the installed package. The instrument is a processor;
@@ -40,7 +40,7 @@ feedback defaults.
 
 The stereo effects remain Diagnostic delay, Chorus and Rhythmic delay.
 Diagnostic taps are 125/187.5 ms with one-second allocation. Chorus and rhythmic
-use the exported GEN-621 constants: 18 ms chorus taps with .65 Hz/3 ms modulation
+use the exported constants: 18 ms chorus taps with .65 Hz/3 ms modulation
 and feedback 0/mix .45; rhythmic uses 120 BPM dotted-eighth/quarter taps, 3.2 kHz
 feedback low-pass and feedback .48/mix .35. Both allocate two seconds. Feedback
 is limited to 0–.5 and wet mix to 0–1. No effect was added.

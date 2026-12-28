@@ -1,6 +1,6 @@
 # Initial candidate acceptance record
 
-Scope: GEN-608's initial shared DSP, one MIDI instrument engine, three instrument
+Scope: the initial shared DSP, one MIDI instrument engine, three instrument
 settings, one Delay FX engine and two effect settings. No new DSP, framework,
 upstream unworklet change or registry publication is included in this integration.
 
@@ -34,10 +34,10 @@ No test threshold is relaxed and no historical failure is converted into a pass.
 | Scope | Implementation / evidence | Boundary |
 | --- | --- | --- |
 | Shared Envelope / LFO / filter | Independent numerical/time/phase/reset/response tests; existing shared implementations are used by both engines where applicable | 44.1/48/96 kHz offline; browser 48 kHz only |
-| Voice / oscillator / instrument (GEN-617) | Voice allocation, legato/retrigger, steals, MIDI note end, per-voice envelopes/modulation, bypass/reset and same-schema restoration; `instrument.spec.ts`, `voice-policy.spec.ts`, isolated packed instrument tests | Construction capacity is not a proven real-time product limit |
+| Voice / oscillator / instrument | Voice allocation, legato/retrigger, steals, MIDI note end, per-voice envelopes/modulation, bypass/reset and same-schema restoration; `instrument.spec.ts`, `voice-policy.spec.ts`, isolated packed instrument tests | Construction capacity is not a proven real-time product limit |
 | Reusable public API | `filter`, `voice-policy`, `delay-readhead`, and `instrument-example` now join the existing public subpaths; isolated consumers typecheck and render public imports, including the replacement oscillator/filter | No physical `node_modules/.../dist` import escape remains in the fixtures |
-| Three sounds (GEN-619) | One engine with plain Bass / Percussion / Pad construction settings and complete native AudioParam maps; numerical fixtures and packed dry phrase/stress/snapshot tests | All raw audio remains CANDIDATE |
-| Two FX settings (GEN-621) | Same Delay engine with Chorus and Rhythmic delay settings; independent delay-time/modulation/feedback/tempo/tail and bypass/reset fixtures | Moving-head pitch/click behavior follows the documented contract |
+| Three sounds | One engine with plain Bass / Percussion / Pad construction settings and complete native AudioParam maps; numerical fixtures and packed dry phrase/stress/snapshot tests | All raw audio remains CANDIDATE |
+| Two FX settings | Same Delay engine with Chorus and Rhythmic delay settings; independent delay-time/modulation/feedback/tempo/tail and bypass/reset fixtures | Moving-head pitch/click behavior follows the documented contract |
 | Integrated sound/FX use | 4×3 packed numerical and browser matrix, all 22 initial sound parameters, stopped-only selectors, release/reset, cancellation/restart/context disposal; source identity assertions preserve raw candidate sounds | Fixed-input headroom measurements do not cover arbitrary edits or every device |
 | Historical deployment boundary | The initial integration combined identical packed packages with instrument, diagnostics and module audition routes; their verification now lives in isolated test fixtures | The current public UI is removed; existing Vercel access/header/project settings remain unchanged |
 | Provenance | Per-run manifests connect source, dependencies, settings/parameters, MIDI/input, seed, rates, WAV/raw PCM, static waveform and verification | Human feedback and golden promotion are recorded separately |
@@ -51,29 +51,27 @@ The numerical assertions and full existing browser/lifecycle suite remain intact
 
 ## Candidate listening feedback received
 
-- 2026-10-05 15:55 JST: the owner replied “よさそう” to the three-sound WAV review.
-  [Original feedback](https://escentier.slack.com/archives/C0C6LD2PH9S/p1791183335912499?thread_ts=1791107749.905829&cid=C0C6LD2PH9S)
-- 2026-10-05 16:57 JST: the owner replied “問題なさそうありがとう” after the
-  integrated preview with sound switching and combined FX.
-  [Original feedback](https://escentier.slack.com/archives/C0C6LD2PH9S/p1791187049139809?thread_ts=1791107749.905829&cid=C0C6LD2PH9S)
+- 2026-10-05: the owner listened to the three sounds as WAV files and found them good.
+- 2026-10-05: the owner then switched sounds and combined FX in the integrated
+  preview, and found no problem.
 
-These are positive candidate direction and device-use evaluations. Neither
-request is awaiting a reply. They are not exact-source/audio-hash golden
-approval, a general-release decision, or a claim of universal device stability.
-No golden file is added or changed. Future sound changes require new evidence;
-this integration does not silently transfer approval to different DSP/settings.
+These are positive candidate direction and device-use evaluations. They are not
+exact-source/audio-hash golden approval, a general-release decision, or a claim of
+universal device stability. No golden file is added or changed. Future sound changes
+require new evidence; this integration does not silently transfer approval to
+different DSP/settings.
 
 ## Retained failures and limits
 
 The original candidate `334d2db` had a local packed frame-clock failure (8/9
 passed) and normal native/full realtime underrun failures. Later CI passes do
 not erase those observations. The [PR26 historical record](https://github.com/yuichkun/den/pull/26)
-retains the failed logs/archive hash and exact later runs. The
+describes those failures and names the exact later runs. The
 [instrument investigation](instrument-performance.md) and
 [realtime audition record](realtime-audition.md) retain controls and limitations.
 PR28 also retains local browser/timeout restrictions and the cancelled short-job
 run separately from its eventual successful CI. Do not relabel those runs.
 
 Generated test manifests describe that run's mechanical/physical-listening
-limits; they do not negate the separately linked owner feedback. Hardware
+limits; they do not negate the owner feedback above. Hardware
 loopback, broad device coverage and approved golden baselines are not claimed.

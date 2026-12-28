@@ -1,6 +1,7 @@
 # Bounded spectral texture entry contract
 
-Source scope: catalog group 11, [STFT blur and cross-synthesis](https://app.notion.com/p/3ef449b4e81d817db1acf1fff48779b3).
+Scope: STFT blur and cross-synthesis in
+[catalog group 11](catalog-status.md#catalog-coverage-and-next-lanes).
 This proposal adds two CANDIDATE native subgraphs. It does not claim spectral
 resynthesis completeness, transparent speech, phase-vocoder quality, phase
 locking, human sound approval, or real-time clearance.

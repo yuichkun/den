@@ -1,10 +1,9 @@
 # Larger STFT offline candidate
 
-The reviewed initial proof at `262d74b` remains frozen. After independent review
-of the private large-frame proof at `cea9dfe`, this follow-up promotes the public
-`stftIdentity` wrapper to power-of-two N in8..1024, with H=N/2 or N/4. This is an
-offline candidate with explicit snapshot and execution-cost contracts.
-Convolution remains B<=32 and IR<=128 samples.
+The reviewed initial proof remains frozen. After independent review of a large-frame
+proof, this follow-up promotes the public `stftIdentity` wrapper to power-of-two N
+in8..1024, with H=N/2 or N/4. This is an offline candidate with explicit snapshot
+and execution-cost contracts. Convolution remains B<=32 and IR<=128 samples.
 
 ## Kernel proof
 

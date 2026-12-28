@@ -2,9 +2,11 @@
 
 Status: **CANDIDATE**.
 
-This additive catalog §7 module is a bounded piecewise-linear user curve/LUT.
-It uses only unworklet 0.4.1 graph nodes and native state. No additional parameter,
-asset, snapshot, routing, loader, or test system is introduced.
+This additive module of
+[catalog group 7](catalog-status.md#catalog-coverage-and-next-lanes) is a bounded
+piecewise-linear user curve/LUT. It uses only unworklet 0.4.1 graph nodes and native
+state. No additional parameter, asset, snapshot, routing, loader, or test system is
+introduced.
 
 ## Public entry
 
@@ -113,5 +115,5 @@ points. There is no browser worklet or listening approval in this lane.
 
 Oversampling, explicit interpolation/decimation FIRs, integer latency compensation,
 and higher-order AA remain unimplemented. This candidate closes the bounded
-editable-LUT part of catalog §7 only; it does not establish a new oversampling
+editable-LUT part of catalog group 7 only; it does not establish a new oversampling
 quality for existing `/drive` or arbitrary stateful graphs.

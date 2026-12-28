@@ -1,4 +1,4 @@
-# Bass / Percussion / Pad candidates (GEN-619)
+# Bass / Percussion / Pad candidates
 
 These are three editable settings of `createInstrument`, using the existing
 stock oscillator, filter, envelopes, LFO and voice policy. Every setting and

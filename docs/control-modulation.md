@@ -1,6 +1,7 @@
 # Control modulation candidates
 
-Catalog §5, additive `@denaudio/den/modulation` entry. Existing `envelope` and
+[Catalog group 5](catalog-status.md#catalog-coverage-and-next-lanes), additive
+`@denaudio/den/modulation` entry. Existing `envelope` and
 `lfo` implementations and contracts are unchanged. These are graph-native fixed
 state modules for instruments and FX, not a transport, routing layer, arbitrary
 scheduler, MIDI framework, approved sound library, or real-time guarantee.

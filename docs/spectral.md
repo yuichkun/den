@@ -1,9 +1,10 @@
 # Spectral framing candidate
 
-This lane is CANDIDATE. It is an FFT/framing and identity reconstruction entry
-proof for catalog §10/11, not completion of pitch/time, phase-vocoder, long-IR,
-freeze/shimmer or spectral-source work. No human sound approval or browser
-realtime clearance is implied.
+This lane is CANDIDATE. It is an FFT/framing and identity reconstruction entry proof
+for [catalog groups 10 and 11](catalog-status.md#catalog-coverage-and-next-lanes),
+not completion of pitch/time, phase-vocoder, long-IR, freeze/shimmer or
+spectral-source work. No human sound approval or browser realtime clearance is
+implied.
 
 ## Entry contract
 
@@ -88,12 +89,11 @@ initial diagnostic values; larger frames need separate evidence.
 
 ### Graph-shape corrections and current verification
 
-The original fully unrolled kernel is retained in commit `8d3df3c` for
-reproduction. At N256/H64, a fresh two-transform driver probe generated 1.61 MB
-of WASM, took 12.22 s for its first quantum and peaked at 4.21 GB process RSS.
-The fixed DSP allocation was still only 64 KiB. This host compilation/execution
-scaling failure is distinct from audio-buffer capacity; the unrolled N1024
-probe was deliberately not started.
+The original kernel was fully unrolled. At N256/H64, a fresh two-transform driver
+probe generated 1.61 MB of WASM, took 12.22 s for its first quantum and peaked at
+4.21 GB process RSS. The fixed DSP allocation was still only 64 KiB. This host
+compilation/execution scaling failure is distinct from audio-buffer capacity; the
+unrolled N1024 probe was deliberately not started.
 
 The first reduction put butterfly stages in native fixed loops. Its independent
 hop7 entry probe confirms four inner work-buffer iterations, sequential

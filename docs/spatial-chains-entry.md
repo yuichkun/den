@@ -6,9 +6,10 @@ hardware or realtime acceptance.
 
 ## Finite catalog scope
 
-This is one concrete mono-input/stereo-output composition for catalog groups 10
-and 12, plus one explicitly feedforward pitched-tail variation. It composes the
-reviewed `partitionedConvolution`, `multiTapDelay`, `algorithmicReverb` and
+This is one concrete mono-input/stereo-output composition for
+[catalog groups 10 and 12](catalog-status.md#catalog-coverage-and-next-lanes), plus
+one explicitly feedforward pitched-tail variation. It composes the reviewed
+`partitionedConvolution`, `multiTapDelay`, `algorithmicReverb` and
 `windowedPitchShift` modules without modifying them. The convolution shapes three
 early reflections; the parallel damped FDN supplies the late tail. The variation
 pitch-shifts only a copy of the late output. Nothing from either pitch reader is
@@ -205,12 +206,12 @@ follows.
 
 `tests/spatial-chains-packed.test.mjs` checks strict public declarations, both
 actual public subgraphs, native a-rate mix/ratio/pitchMix and input controls at
-44.1/48/96 kHz, and the W16384/192 kHz maximum. The first clean packed proof at
-commit `b173a3e` had maximum absolute waveform error 2.981e-8, bit-identical suffix
-PCM and final native snapshots, fixed memory and zero nonfinite-output scrubs.
-Both distinct Vite WASM/worklet bundles were built; building is not browser
-execution. Three hashed five-channel WAVs retain raw input and stereo outputs
-as finite CANDIDATE excerpts, with no normalization or complete-tail-drain claim.
+44.1/48/96 kHz, and the W16384/192 kHz maximum. The first clean packed proof had
+maximum absolute waveform error 2.981e-8, bit-identical suffix PCM and final native
+snapshots, fixed memory and zero nonfinite-output scrubs. Both distinct Vite
+WASM/worklet bundles were built; building is not browser execution. Three hashed
+five-channel WAVs retain raw input and stereo outputs as finite CANDIDATE excerpts,
+with no normalization or complete-tail-drain claim.
 
 The local-only dependency reuse option is rejected in CI. It requires the exact
 locked non-target resolutions, creates a private installed target from the new
