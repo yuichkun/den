@@ -2,8 +2,7 @@
 
 The previous public UI was deleted and its production routes and asset URLs
 verified absent before this replacement was started. The new root is an
-English, code-first playground. It is a work-in-progress Preview until the
-replacement PR's exact-head browser, review and CI gates are accepted.
+English, code-first playground at https://den-audio.vercel.app.
 
 The production command remains `npm run build:site`, with output `site-dist/`
 and no Vercel project, access, authentication, domain or security-setting

@@ -1,14 +1,147 @@
 # den
 
-Composable DSP modules, one MIDI instrument engine and one stereo Delay FX
-engine built on unworklet. The initial candidate includes Bass, Percussion and
-Pad from the same instrument, plus Chorus and Rhythmic delay settings from the
-same Delay engine. Audio remains **CANDIDATE**, not an approved golden.
+den is a library of DSP modules for the web: oscillators, filters, envelopes,
+delays, reverbs, sample players, spectral effects, and a MIDI instrument that is
+ready to play. You connect them in TypeScript, and
+[unworklet](https://github.com/yuichkun/unworklet) compiles the result to a
+WebAssembly AudioWorklet.
 
-## Setup and verification
+The [playground](https://den-audio.vercel.app) has an example of every module
+that you can edit and play in the browser.
 
-Use Node **24.19.0** (npm **11.9.0**). No Rust, Cargo, wasm-pack, Vite+, or external
-WASM compiler is required. Binaryen comes from unworklet.
+den is on npm as `@denaudio/den`, and
+[den-kit](https://github.com/yuichkun/den-kit), an app for making instruments and
+effects, is built on it. den is before 1.0, so a new minor version can change the
+API; the [changelog](CHANGELOG.md) says what to change in your code. Before you
+rely on den, read [what is tested and what is not](#what-is-tested-and-what-is-not).
+
+## Use den in your project
+
+den runs in a Vite project with unworklet 0.6.0. Use Node 24. For TypeScript, also
+add the settings from [unworklet's quick start](https://github.com/yuichkun/unworklet#quick-start).
+
+```sh
+npm install @denaudio/den @unworklet/core@0.6.0
+npm install -D vite @unworklet/unplugin@0.6.0
+```
+
+```ts
+// vite.config.ts
+import unworklet from '@unworklet/unplugin';
+
+export default { plugins: [unworklet()] };
+```
+
+The instrument is a complete processor. Export it with the settings you want:
+
+```ts
+// bass.processor.ts
+import { bassConfig, createInstrument } from '@denaudio/den/instrument';
+
+export default createInstrument(bassConfig);
+```
+
+Most other modules are parts that you put together in a processor of your own, such
+as this drive into a reverb:
+
+```ts
+// room.processor.ts
+import { audioInput, audioOutput, bool, defineProcessor, f32, forSample, instantiate, param } from '@unworklet/core';
+import { drive } from '@denaudio/den/drive';
+import { algorithmicReverb } from '@denaudio/den/reverb';
+
+export default defineProcessor(({ sampleRate }) => {
+  const input = audioInput({ name: 'main', channels: 2 });
+  const output = audioOutput({ name: 'main', channels: 2 });
+  const gain = param.f32({ default: 2, min: 0, max: 8, automationRate: 'a-rate' }).named('gain');
+  const mix = param.f32({ default: 0.3, min: 0, max: 1, automationRate: 'a-rate' }).named('mix');
+
+  const left = instantiate(drive, { sampleRate, curve: 'soft' }, { name: 'left' });
+  const right = instantiate(drive, { sampleRate, curve: 'soft' }, { name: 'right' });
+  const room = instantiate(algorithmicReverb, { sampleRate, decaySeconds: 1.5 }, { name: 'room' });
+
+  return {
+    process() {
+      forSample(i => {
+        const wet = room.tick(
+          left.tick(input.ch(0).at(i), gain.at(i), f32(1), bool(false)),
+          right.tick(input.ch(1).at(i), gain.at(i), f32(1), bool(false)),
+          { mix: mix.at(i), bypass: bool(false), reset: bool(false) },
+        );
+        output.ch(0).at(i).write(wet.left);
+        output.ch(1).at(i).write(wet.right);
+      });
+    },
+  };
+});
+```
+
+Import a processor with `?worklet` and create a node from it. You connect the node
+like any other audio node:
+
+```ts
+// main.ts
+import { createNode } from '@unworklet/core';
+import { bassParameters } from '@denaudio/den/instrument';
+import bass from './bass.processor.ts?worklet';
+import room from './room.processor.ts?worklet';
+
+// Browsers start audio only after a click or a key press.
+document.querySelector('button')!.onclick = async () => {
+  const ctx = new AudioContext();
+  const synth = await createNode(ctx, bass, { initial: bassParameters });
+  const effect = await createNode(ctx, room);
+  synth.outputs.main.connect(effect.inputs.main);
+  effect.outputs.main.connect(ctx.destination);
+
+  effect.params.mix.value = 0.4;
+  synth.midi.midi.send({ type: 'noteOn', channel: 0, note: 36, velocity: 100 });
+};
+```
+
+- The modules whose names start with `spectral`, both convolutions, `spatial-chains`
+  and `resident-time-stretch` also need `renderQuantumSize`. `defineProcessor` gives it
+  to you next to `sampleRate`.
+- A snapshot restores only into the same processor, at the same sample rate and
+  render quantum.
+
+## Modules
+
+Import a module from `@denaudio/den/<name>`. Each link explains the controls, their
+ranges and the limits.
+
+| For | Modules |
+| --- | --- |
+| Ready to play | [`instrument`](docs/instrument.md) with [bass, percussion and pad settings](docs/instrument-settings.md), [`musical-examples`](docs/musical-examples.md) (four small patches to start from) |
+| Oscillators and noise | [`oscillator`](docs/filter-oscillator.md) (sine, saw), [`virtual-analog`](docs/virtual-analog.md) (pulse, triangle, noise), [`source`](docs/sources.md) (FM, PM, additive, unison), [`wavetable`](docs/wavetable.md), [`resonator`](docs/sources.md) (modal, comb) |
+| Samples and grains | [`sample`](docs/sample.md) (player, multisample, grains), [`loop-crossfade`](docs/loop-crossfade.md), [`resident-recorder`](docs/resident-recorder.md) (records a take), [`live-buffer`](docs/live-buffer.md) and [`live-granular`](docs/live-granular.md) (play the most recent input again, as it was or in grains), [`resident-time-stretch`](docs/resident-time-stretch.md) (experimental) |
+| Envelopes, LFOs and sequences | [`envelope`](docs/contracts.md#module-boundaries-and-provisional-defaults) (ADSR), [`lfo`](docs/contracts.md#module-boundaries-and-provisional-defaults) (sine), [`musical-controls`](docs/musical-controls-contract.md) (curved ADSR, tempo LFO), [`modulation`](docs/control-modulation.md) (clock, step sequence, multi-segment envelope, random, arpeggiator), [`pitch-quantizer`](docs/pitch-quantizer.md) |
+| Voices and expression | [`voice-policy`](docs/voice-policy.md) (voice allocation), [`performance`](docs/performance.md) (sustain pedal, glide, tuning), [`mpe-expression`](docs/mpe-expression.md) |
+| Filters and EQ | [`filter`](docs/filter-oscillator.md) (low-pass), [`state-variable-filter`](docs/catalog-filters.md), [`biquad-eq`](docs/catalog-filters.md), [`character-filter`](docs/character-filter.md), [`formant-bank`](docs/catalog-filters.md), [`crossover`](docs/catalog-filters.md) |
+| Drive | [`drive`](docs/drive.md) (also bit and sample-rate reduction), [`curve-shaper`](docs/curve-shaper.md), [`oversampled-drive`](docs/oversampled-drive.md) |
+| Dynamics | [`dynamics`](docs/dynamics.md) (compressor, expander, gate, ducking), [`lookahead-limiter`](docs/lookahead-multiband.md), [`multiband-dynamics`](docs/lookahead-multiband.md) |
+| Delay and modulation effects | [`delay-fx`](docs/delay-fx.md), [`delay-settings`](docs/delay-settings.md) (chorus and rhythmic delay for `delay-fx`), [`stereo-delay`](docs/catalog-modulation-fx.md) (ping-pong, multi-tap), [`dual-head-delay`](docs/dual-head-delay.md), [`delay-readhead`](docs/delay-readhead.md), [`modulation-fx`](docs/catalog-modulation-fx.md) (flanger, phaser), [`frequency-shifter`](docs/frequency-shifter.md) |
+| Reverb and convolution | [`reverb`](docs/catalog-modulation-fx.md), [`freeze-reverb`](docs/freeze-reverb.md), [`spatial-chains`](docs/spatial-chains-entry.md) (early reflections with a reverb tail, plain or pitched), [`convolution`](docs/convolution.md) (up to 128 samples), [`prepared-convolution`](docs/prepared-convolution.md) (up to 8,192 samples) |
+| Pitch and spectrum | [`windowed-pitch-shift`](docs/windowed-pitch-shift.md), [`spectral-gate`](docs/spectral-gate-entry.md), [`spectral-freeze`](docs/spectral-freeze-entry.md), [`spectral-texture`](docs/spectral-texture-entry.md) (blur, cross-synthesis), [`filterbank-vocoder`](docs/filterbank-vocoder-entry.md) |
+| Examples and test parts | [`instrument-example`](docs/instrument.md) (how to put your own oscillator and filter into the instrument), [`spectral`](docs/spectral.md) (FFT and back, unchanged), `gate` and the package root (a one-sample delay) |
+
+## What is tested and what is not
+
+- The tests compare each module's output with a reference that is calculated
+  independently of den's code. CI also plays an example of every module in Chromium.
+  Other browsers are not tested.
+- den does not guarantee that a graph runs in real time on your device. Large ones
+  were too slow on a test machine: the instrument starts at four voices because 16
+  missed the audio deadline. Try your graph on the devices you care about.
+- The tests check numbers, not whether a module sounds good.
+- The module pages mark audio that nobody has approved as a reference recording with
+  **CANDIDATE**, and graphs without a real-time guarantee with **NOT_CLEARED**. You can
+  use modules with either mark.
+
+The [catalog status](docs/catalog-status.md) says how each module is tested and what
+den does not cover yet.
+
+## Work on den
 
 ```sh
 npm ci
@@ -18,91 +151,16 @@ npm test
 npm run build:site
 ```
 
-With an existing Chromium installation, use `CHROMIUM_PATH=/usr/bin/chromium npm test`.
-The tests build declarations/ESM, run independent numerical references, pack the
-package, install it in clean locked consumers, build actual worklet/WASM assets,
-and exercise real browser MIDI, AudioParams, snapshots and UI lifecycle. Generated
-source/audio/waveform manifests and failures are retained in `artifacts/`; CI
-uploads them. These verification commands do not publish to a registry.
+`npm test` also packs den, installs it in a clean project and plays it in Chromium. To
+use a Chromium that you already have, set `CHROMIUM_PATH`. What the tests render goes
+to `artifacts/`. `npm run build:site` builds the playground, which has
+[its own page](https://github.com/yuichkun/den/blob/main/playground/README.md).
 
-## Code playground
+[AGENTS.md](https://github.com/yuichkun/den/blob/main/AGENTS.md) has the rules for
+changes, and [RELEASE.md](https://github.com/yuichkun/den/blob/main/RELEASE.md) explains
+releases.
 
-`npm run build:site` packs the current den source into an isolated consumer and
-builds the English TypeScript playground at `/`. Its Monaco editor resolves real
-package declarations for completion, hover, signatures and diagnostics. Every
-public import has an editable audio example. Run compiles in a cancellable
-worker, creates a native node, and exposes its AudioParams; Stop disposes it.
-See the [source format and host contract](https://github.com/yuichkun/den/blob/main/playground/README.md).
+## License
 
-The earlier public website was deleted before this replacement. Old
-`catalog.html`, `audition.html`, `diagnostics.html` and `playground.html` routes
-stay absent. Historical browser surfaces exist only as isolated test fixtures;
-their canonical audio, MIDI, snapshot and interrupted-lifecycle gates remain.
-See [deployment status](docs/deployment-status.md).
-
-This replacement is under review. Generated audio remains **CANDIDATE**;
-passing tests is not listening approval or all-device real-time acceptance.
-See the [acceptance record](docs/initial-acceptance.md).
-
-## Public package boundary
-
-The ESM-only `@denaudio/den` requires **@unworklet/core 0.6.0** as a peer. All
-exercised compiler, renderer, plugin and test dependencies are locked. Import
-editable construction functions/subgraphs through these public subpaths:
-
-- `@denaudio/den/envelope`, `/lfo`, `/filter`, `/oscillator`, `/voice-policy`
-- `@denaudio/den/instrument`: `createInstrument`, diagnostic processor and the three sound settings
-- `@denaudio/den/instrument-example`: custom oscillator/filter replacement example
-- `@denaudio/den/delay-readhead`, `/delay-fx`, `/delay-settings`
-- `@denaudio/den` and `/gate`: minimal composition and package diagnostics
-
-```ts
-import { createInstrument, bassConfig, bassParameters } from '@denaudio/den/instrument';
-// Re-export this processor from a consumer module imported with ?worklet.
-export default createInstrument(bassConfig);
-// Pass bassParameters as createNode's initial AudioParam map.
-```
-
-Use the existing `@unworklet/unplugin` Vite plugin and `createNode`; den adds no
-loader, parameter, MIDI, routing, snapshot or serialization framework. Settings
-are plain engine construction options and complete native parameter maps.
-Compilation follows the AudioContext's sample rate and render quantum. Spectral
-framing, both convolution modules, spatial chains and resident time stretch
-require the processor's `ctx.renderQuantumSize` in their construction config so
-snapshot restoration preserves hop timing even at short quantum boundaries. See the
-[0.2.0 migration notes](CHANGELOG.md#020--2026-11-12).
-Snapshots require the same processor/schema/sample rate/render quantum. See the
-[instrument contract](docs/instrument.md), [sound settings](docs/instrument-settings.md),
-[Delay FX contract](docs/delay-fx.md), [effect settings](docs/delay-settings.md),
-[shared contracts](docs/contracts.md), and [dependency limitations](docs/dependency-findings.md).
-
-## Extended catalog candidates
-
-The [catalog coverage record](docs/catalog-status.md) lists additive clean filter/EQ,
-formant/crossover, dynamics, drive/reduction, modulation/reverb, source/resonator
-control/sequence/arpeggiator, sample/granular, wavetable/VA, sustain/expression
-bounded spectral/convolution, character/frequency-shift, limiter/multiband,
-editable-curve, fixed oversampling, dual-head delay, windowed pitch-shift,
-manual lower-zone expression, framewise spectral gate, prepared convolution,
-crossfaded loops, bounded native take recording, rolling accepted-write history and live grains, freeze/thaw tails, experimental resident WSOLA, musical pitch quantization, bin-centered spectral freeze, frequency-magnitude blur, gain-capped cross-synthesis, fixed filter-bank vocoder, segment-relative curved envelopes and tempo multiwave LFOs, hybrid spatial chains with feedforward pitched tails and musical-example candidates,
-with their public imports, independent tests and remaining work. These modules
-have separate acceptance evidence; the initial five sounds' feedback does not
-approve new audio automatically.
-
-## Evidence and scope
-
-The [integration notes](docs/integration-candidate.md) describe lifecycle and
-4×3 sound/FX coverage; [headroom evidence](docs/sound-audition-headroom.md) records
-the bounded fixed-input measurements. [Deployment](docs/deployment-status.md)
-uses the same packed consumers as the tests. Candidate audio has independent
-numerical assertions and source/settings/input/audio/static-waveform manifests.
-Golden promotion requires human approval tied to exact source/audio hashes in
-a separate change. CI success does not supply that approval.
-
-This is a fresh TS/unworklet implementation. The retired Rust/WASM contents are
-preserved only in Git history. MIT/Apache-2.0 notices and attribution remain.
-Development snapshots may use version `0.0.0`. Releases use reviewed
-`release/vX.Y.Z` pull requests and npm trusted publishing; see the
-[release guide](https://github.com/yuichkun/den/blob/main/RELEASE.md) and
-[changelog](CHANGELOG.md). Before 1.0, breaking changes increment the minor
-version. The automation setup itself does not publish a package.
+den is available under either the [MIT License](LICENSE-MIT) or the
+[Apache License 2.0](LICENSE-APACHE), at your option.
