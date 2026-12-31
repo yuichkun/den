@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   validate:
-    if: github.repository == 'yuichkun/den' && github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'release/v')
+    # 1209611597 is this repository's ID: a fork has its own, and a change of name or owner keeps it.
+    if: github.repository_id == '1209611597' && github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'release/v')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
