@@ -14,14 +14,14 @@ permissions:
 # Playwright 1.60 supports Ubuntu 24.04; ubuntu-latest now selects 26.04,
 # where browser dependency installation fails before the Entry tests can run.
 jobs:
-  entry:
-    name: entry
+  suites:
     runs-on: ubuntu-24.04
-    # Main 3548edf7 completed in 28m30s before the new all54 playground gate.
-    # c60cfac0 passed all76 Node tests at 29m46s, then the 30m job cap cut off
-    # the trailing realtime captures. Allow aggregate headroom only; all test
-    # timeouts, PCM/underrun assertions, commands and completion gates stay fixed.
-    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        # Separate runners keep rendering and real-time audio serial on each machine.
+        suite: [specs, 1/3, 2/3, 3/3]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,26 +31,46 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npm exec -- playwright install --with-deps chromium
       - run: npm run check
-      - run: npm test
+      - run: npm run build
+      - name: Run numerical tests
+        if: matrix.suite == 'specs'
+        run: npm exec -- vitest run
+      - if: matrix.suite != 'specs'
+        run: npm exec -- playwright install --with-deps chromium
+      # catalog-smoke and playground-preview run the four files left out here.
+      # A new test file joins a shard without a change to this workflow.
+      - name: Run packed-consumer, browser and real-time tests
+        if: matrix.suite != 'specs'
+        env:
+          SHARD: ${{ matrix.suite }}
+        run: |
+          shopt -s extglob
+          node --test --test-concurrency=1 --test-shard="$SHARD" \
+            tests/!(site|catalog-audition|capture-freeze-browser|transitions-browser).test.mjs \
+            tests/realtime/*.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: entry-candidate-${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          name: entry-candidate-${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}-${{ strategy.job-index }}
           path: artifacts/
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playground-ui-${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
-          path: |
-            artifacts/playground/
-            artifacts/integration/**/manifest.json
+
+  # The whole gate under one check name. A failed, cancelled or skipped job must fail it.
+  entry:
+    name: entry
+    needs: [suites, catalog-smoke, playground-preview]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = 'success success success'
+
   catalog-smoke:
     name: catalog-smoke
     runs-on: ubuntu-24.04
-    # Reuse the exact packed-site/lifecycle gate for early feedback while the
-    # unchanged full entry suite runs. This is additional, not a replacement.
+    # The only job that runs these three files, so each one's completion is verified.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
