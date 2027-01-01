@@ -1,6 +1,6 @@
 # Releasing den
 
-den follows [unworklet's release-PR model](https://github.com/yuichkun/unworklet/blob/main/RELEASE.md):
+den follows [unworklet's release-PR model](https://github.com/escentier/unworklet/blob/main/RELEASE.md):
 prepare and review a release pull request, then merging it runs verification,
 tags the checked commit, publishes `@denaudio/den` and creates a GitHub Release.
 Ordinary PRs, including the automation setup PR, do not publish anything.
@@ -17,7 +17,7 @@ Ordinary PRs, including the automation setup PR, do not publish anything.
    `artifacts/release/manifest.json`.
 4. Open the PR, title it `vX.Y.Z — <headline>`, and use its description for public
    release notes. Include an upgrade paragraph when needed and a link to
-   `https://github.com/yuichkun/den/blob/vX.Y.Z/CHANGELOG.md`.
+   `https://github.com/escentier/den/blob/vX.Y.Z/CHANGELOG.md`.
 5. Wait for all checks, review the latest source and audition relevant audio
    changes. Bring the branch up to date with `main` and review again if it changes.
    Merge only when the release is ready to publish.
@@ -32,7 +32,7 @@ attached to its source and audio hashes.
 
 ## What automation verifies
 
-The Release workflow runs only for merged `release/v*` PRs from `yuichkun/den`
+The Release workflow runs only for merged `release/v*` PRs from `escentier/den`
 itself. It checks out the merge commit named by npm provenance and checks that:
 
 - its tree equals the PR's final reviewed tree and it belongs to `main`;
@@ -85,7 +85,7 @@ Nothing below needs to be performed to open or test the setup PR.
 
    | Field | Value |
    | --- | --- |
-   | Organization or user | `yuichkun` |
+   | Organization or user | `escentier` |
    | Repository | `den` |
    | Workflow filename | `release.yml` (no directory) |
    | Environment | Leave empty; this workflow does not name one |

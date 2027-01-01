@@ -141,7 +141,10 @@ test('packed playground: actual editor assistance and native audio lifecycle', {
     await page.waitForFunction(() => document.querySelector('#type-status').textContent === 'Types checked.', undefined, { timeout: 45000 });
     manifest.browserRenderQuantumApi = await page.evaluate(() => 'renderQuantumSize' in AudioContext.prototype);
     assert.equal(await page.locator('#modules a').count(), 54);
-    assert.equal(await page.locator('.host a').getAttribute('href'), `https://github.com/yuichkun/den/blob/${manifest.sourceCommit}/playground/README.md`);
+    const repository = 'https://github.com/escentier/den';
+    assert.equal(await page.locator('.toplinks a').getAttribute('href'), `${repository}/tree/${manifest.sourceCommit}`);
+    assert.equal(await page.locator('.host a').getAttribute('href'), `${repository}/blob/${manifest.sourceCommit}/playground/README.md`);
+    assert.equal(await page.locator('#docs').getAttribute('href'), `${repository}/blob/${manifest.sourceCommit}/docs/filter-oscillator.md`);
     assert.equal((await page.evaluate(() => window.__denPlayground.state())).created, 0);
     await page.screenshot({ path: join(artifacts, 'editor-desktop.png') });
     const state = () => page.evaluate(() => window.__denPlayground.state());

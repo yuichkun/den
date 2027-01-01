@@ -13,7 +13,7 @@ can appear correct when a clock advance masks its error.
 
 ## Retained observation
 
-Post-main run [37399904290](https://github.com/yuichkun/den/actions/runs/37399904290)
+Post-main run [37399904290](https://github.com/escentier/den/actions/runs/37399904290)
 on `6e947866f2be5fcf2f74dfc75ea8ebafc90b0258` failed the inherited assertion
 `abs(rampEnd - sampledCurrentTime - .02) < 1e-9`. Full artifact `11385641596`
 has SHA256 `669a4720f7852e9b48dd52add8623cc0f84428528bf817f5e851352624f286f4`.

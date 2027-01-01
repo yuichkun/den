@@ -1,4 +1,4 @@
-// Adapted to a single npm package from yuichkun/unworklet's release PR workflow.
+// Adapted to a single npm package from escentier/unworklet's release PR workflow.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ export function packageVersions(root) {
   const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
   const pkg = read('package.json');
   assert.equal(pkg.name, '@denaudio/den');
-  assert.equal(pkg.repository.url, 'git+https://github.com/yuichkun/den.git');
+  assert.equal(pkg.repository.url, 'git+https://github.com/escentier/den.git');
   assert.equal(pkg.publishConfig.access, 'public');
   assert.equal(pkg.publishConfig.registry, 'https://registry.npmjs.org');
   const lock = read('package-lock.json');

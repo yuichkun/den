@@ -42,7 +42,7 @@ No test threshold is relaxed and no historical failure is converted into a pass.
 | Historical deployment boundary | The initial integration combined identical packed packages with instrument, diagnostics and module audition routes; their verification now lives in isolated test fixtures | The current public UI is removed; existing Vercel access/header/project settings remain unchanged |
 | Provenance | Per-run manifests connect source, dependencies, settings/parameters, MIDI/input, seed, rates, WAV/raw PCM, static waveform and verification | Human feedback and golden promotion are recorded separately |
 
-The prior candidate's [exact-head CI 37279030893](https://github.com/yuichkun/den/actions/runs/37279030893)
+The prior candidate's [exact-head CI 37279030893](https://github.com/escentier/den/actions/runs/37279030893)
 passed 226 numerical, 10 packed and 2 realtime tests. That is prior-revision
 machine evidence, not a substitute for this integration's exact-head run.
 [Headroom evidence](sound-audition-headroom.md) records the 90-row matrix maximum
@@ -65,7 +65,7 @@ different DSP/settings.
 
 The original candidate `334d2db` had a local packed frame-clock failure (8/9
 passed) and normal native/full realtime underrun failures. Later CI passes do
-not erase those observations. The [PR26 historical record](https://github.com/yuichkun/den/pull/26)
+not erase those observations. The [PR26 historical record](https://github.com/escentier/den/pull/26)
 describes those failures and names the exact later runs. The
 [instrument investigation](instrument-performance.md) and
 [realtime audition record](realtime-audition.md) retain controls and limitations.
