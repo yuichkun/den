@@ -1,7 +1,7 @@
 # Third-party notices
 
 The editor worker protocol, cancellation client and Monaco providers are adapted
-from the MIT-licensed unworklet demo by Yuich Kun (yuichkun/unworklet), at
+from the MIT-licensed unworklet demo by Yuich Kun (escentier/unworklet), at
 2be996ec9df1f375cb524d88b2c6dd394dd6c676. The corresponding original files are
 examples/demo/src/editor/protocol.ts, worker-client.ts and monaco-assistance.ts.
 The den playground uses ordinary TypeScript language services against the actual

@@ -3,14 +3,14 @@
 den is a library of DSP modules for the web: oscillators, filters, envelopes,
 delays, reverbs, sample players, spectral effects, and a MIDI instrument that is
 ready to play. You connect them in TypeScript, and
-[unworklet](https://github.com/yuichkun/unworklet) compiles the result to a
+[unworklet](https://github.com/escentier/unworklet) compiles the result to a
 WebAssembly AudioWorklet.
 
 The [playground](https://den-audio.vercel.app) has an example of every module
 that you can edit and play in the browser.
 
 den is on npm as `@denaudio/den`, and
-[den-kit](https://github.com/yuichkun/den-kit), an app for making instruments and
+[den-kit](https://github.com/escentier/den-kit), an app for making instruments and
 effects, is built on it. den is before 1.0, so a new minor version can change the
 API; the [changelog](CHANGELOG.md) says what to change in your code. Before you
 rely on den, read [what is tested and what is not](#what-is-tested-and-what-is-not).
@@ -18,7 +18,7 @@ rely on den, read [what is tested and what is not](#what-is-tested-and-what-is-n
 ## Use den in your project
 
 den runs in a Vite project with unworklet 0.6.0. Use Node 24. For TypeScript, also
-add the settings from [unworklet's quick start](https://github.com/yuichkun/unworklet#quick-start).
+add the settings from [unworklet's quick start](https://github.com/escentier/unworklet#quick-start).
 
 ```sh
 npm install @denaudio/den @unworklet/core@0.6.0
@@ -154,10 +154,10 @@ npm run build:site
 `npm test` also packs den, installs it in a clean project and plays it in Chromium. To
 use a Chromium that you already have, set `CHROMIUM_PATH`. What the tests render goes
 to `artifacts/`. `npm run build:site` builds the playground, which has
-[its own page](https://github.com/yuichkun/den/blob/main/playground/README.md).
+[its own page](https://github.com/escentier/den/blob/main/playground/README.md).
 
-[AGENTS.md](https://github.com/yuichkun/den/blob/main/AGENTS.md) has the rules for
-changes, and [RELEASE.md](https://github.com/yuichkun/den/blob/main/RELEASE.md) explains
+[AGENTS.md](https://github.com/escentier/den/blob/main/AGENTS.md) has the rules for
+changes, and [RELEASE.md](https://github.com/escentier/den/blob/main/RELEASE.md) explains
 releases.
 
 ## License

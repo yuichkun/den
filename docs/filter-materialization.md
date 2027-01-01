@@ -48,10 +48,10 @@ The fixture is in **this repository**, on the separate Delay FX PR #23 history;
 it is not a file on this filter PR's main-based checkout. Fetch its exact commit
 before looking for it:
 
-- Repository: <https://github.com/yuichkun/den>
+- Repository: <https://github.com/escentier/den>
 - Fixture commit: `7ef7ce670531b1230111f1d2c89302bfe44935b2`
-- [Packed test at that commit](https://github.com/yuichkun/den/blob/7ef7ce670531b1230111f1d2c89302bfe44935b2/tests/delay-fx-packed.test.mjs)
-- [Consumer directory at that commit](https://github.com/yuichkun/den/tree/7ef7ce670531b1230111f1d2c89302bfe44935b2/tests/delay-fx-consumer)
+- [Packed test at that commit](https://github.com/escentier/den/blob/7ef7ce670531b1230111f1d2c89302bfe44935b2/tests/delay-fx-packed.test.mjs)
+- [Consumer directory at that commit](https://github.com/escentier/den/tree/7ef7ce670531b1230111f1d2c89302bfe44935b2/tests/delay-fx-consumer)
 - Filter/probe revision: `ca3f18ee516cdf477260e7ab88ea0780c6bd049f`
 
 Run this Bash recipe with Node 24, npm and Chromium's system dependencies
@@ -68,7 +68,7 @@ export npm_config_cache="$repro_root/npm-cache"
 export PLAYWRIGHT_BROWSERS_PATH="$repro_root/playwright"
 fixture_rev=7ef7ce670531b1230111f1d2c89302bfe44935b2
 filter_rev=ca3f18ee516cdf477260e7ab88ea0780c6bd049f
-git clone https://github.com/yuichkun/den.git "$repro_root/repo"
+git clone https://github.com/escentier/den.git "$repro_root/repo"
 git -C "$repro_root/repo" fetch origin "$fixture_rev" "$filter_rev"
 git -C "$repro_root/repo" worktree add --detach "$repro_root/baseline" "$fixture_rev"
 git -C "$repro_root/repo" worktree add --detach "$repro_root/candidate" "$fixture_rev"

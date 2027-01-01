@@ -4,7 +4,7 @@ These are three editable settings of `createInstrument`, using the existing
 stock oscillator, filter, envelopes, LFO and voice policy. Every setting and
 render is **CANDIDATE**. There is no approved golden or physical listening
 acceptance. Runtime remains **NOT_CLEARED**; earlier frame gaps and underruns
-recorded in [PR #26](https://github.com/yuichkun/den/pull/26) are not erased by a
+recorded in [PR #26](https://github.com/escentier/den/pull/26) are not erased by a
 successful run here. This change is stacked on that unmerged integration
 candidate at `a1a6fd768f7f350f1072babefe00859f1330bfe6`, which includes the
 unmerged instrument composition from PR #22 and main's envelope staging fix.

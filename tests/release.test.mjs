@@ -21,12 +21,16 @@ const fixturePaths = [
 ];
 const versionFiles = ['package.json', 'package-lock.json', ...fixturePaths];
 
+test('the release check accepts the checked-in package metadata', () => {
+  assert.doesNotThrow(() => packageVersions(join(import.meta.dirname, '..')));
+});
+
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'den-release-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const pkg = {
     name: '@denaudio/den', version: '0.0.0', license: 'MIT OR Apache-2.0',
-    repository: { type: 'git', url: 'git+https://github.com/yuichkun/den.git' },
+    repository: { type: 'git', url: 'git+https://github.com/escentier/den.git' },
     publishConfig: { access: 'public', registry: 'https://registry.npmjs.org' },
     peerDependencies: { '@unworklet/core': '0.4.1' },
     devDependencies: { '@unworklet/offline': '0.4.1' },
