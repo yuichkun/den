@@ -5,6 +5,12 @@ and migration instructions first. Unreleased entries do not imply npm availabili
 
 ## Unreleased
 
+## 0.2.2 — 2027-01-01
+
+- Package metadata and documentation point to [escentier/den](https://github.com/escentier/den).
+  The public API and audio processing are unchanged. The required version of
+  `@unworklet/core` remains `0.6.0`.
+
 ## 0.2.1 — 2026-12-07
 
 - `residentSample` accepts a capacity up to 4,194,304 frames, and its new
