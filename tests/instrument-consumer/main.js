@@ -1,5 +1,9 @@
 import { createNode } from '@unworklet/core';
 import processor from './processor.ts?worklet';
+// Each send is its own message to the audio thread, so notes sent together can
+// start in different render quanta. Call this while the context is suspended:
+// the snapshot reply follows every earlier send, so they all start together.
+const delivered = node => node.snapshot();
 window.runInstrument = async () => {
   const context = new AudioContext({ sampleRate: 48000 });
   await context.suspend();
@@ -29,7 +33,7 @@ window.runInstrument = async () => {
     node.params.bypass.value = 1; const bypassed = await capture();
     node.params.bypass.value = 0; const resumed = await capture();
     node.events.reset.emit({value:1}); const reset = await capture();
-    on(); on(); const chord = await capture();
+    on(); on(); await delivered(node); const chord = await capture();
     off(); const oneRelease = await capture();
     off(); const ended = await capture();
     on(); const restarted = await capture();
@@ -98,7 +102,7 @@ window.runSustainedInstrument = async () => {
   const timestamps=[];let timer;
   try {
     for(let n=0;n<4;n++)node.midi.midi.send({type:'noteOn',note:69,velocity:127,channel:0},context.currentTime+0.1);
-    await context.resume();await waitUntil(context.currentTime+0.5);
+    await delivered(node);await context.resume();await waitUntil(context.currentTime+0.5);
     let resolveArmed,resolveComplete;
     const armed=new Promise(resolve=>{resolveArmed=resolve;}),completed=new Promise(resolve=>{resolveComplete=resolve;});
     capture.port.onmessage=e=>{if(e.data.kind==='armed')resolveArmed();else if(e.data.kind==='complete')resolveComplete(e.data);};
@@ -110,7 +114,9 @@ window.runSustainedInstrument = async () => {
     timer=setInterval(()=>{const t=context.getOutputTimestamp();timestamps.push({contextTime:t.contextTime,performanceTime:t.performanceTime,observedAt:performance.now()});},20);
     await waitUntil(startTime+8);
     const releaseTime=context.currentTime+0.1;
-    for(let n=0;n<4;n++)node.midi.midi.send({type:'noteOff',note:69,velocity:0,channel:0},releaseTime);
+    // One all-notes-off message releases the four voices in the same quantum
+    // without suspending the capture.
+    node.midi.midi.send({type:'cc',controller:123,value:0,channel:0},releaseTime);
     const result=await Promise.race([completed,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Raw audio capture did not complete')),20000))]);
     const arrayFields=Object.fromEntries(['audio','reference','audioBlockLengths','referenceBlockLengths','sampleOffsets','clockEntries','clockExits'].map(key=>[key,Array.from(result[key])]));
     return {...result,...arrayFields,referenceSource:{sampleRate:referenceBuffer.sampleRate,length:referenceBuffer.length,playbackRate:referenceSource.playbackRate.value,detune:referenceSource.detune.value},sampleRate:context.sampleRate,releaseTime,timestamps,errors,baseLatency:context.baseLatency,outputLatency:context.outputLatency};
