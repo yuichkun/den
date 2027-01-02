@@ -150,8 +150,11 @@ it at 48 kHz (the stock instrument is rendered at all three offline rates). It d
 ## Sustained real-time gate
 
 The instrument-specific browser observer records twelve seconds of actual graph
-output at 48 kHz, including four held A4 voices, note-offs and a one-second
-release. Its fixed capture buffer is test instrumentation only. A sinusoid fit
+output at 48 kHz, including four held A4 voices, one all-notes-off message and a
+one-second release. Notes sent one after another are separate messages and can
+start in different render quanta, which shifts their phases and lowers their
+sum. The gate therefore waits until all four notes have arrived before it starts
+rendering. Its fixed capture buffer is test instrumentation only. A sinusoid fit
 from the initial steady window predicts the entire steady interval; a separate
 first-difference bound detects discontinuities and the known release law
 predicts the tail. A separate native `AudioBufferSourceNode` supplies an exactly
